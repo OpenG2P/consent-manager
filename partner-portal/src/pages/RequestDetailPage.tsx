@@ -147,7 +147,9 @@ export default function RequestDetailPage() {
             <dt>Method</dt>
             <dd>
               {confirmed
-                ? "Assisted confirmation (in person, no form)"
+                ? hasSignedForm
+                  ? "Assisted confirmation (in person, signed form not checked)"
+                  : "Assisted confirmation (in person, no form)"
                 : r.method === "assisted"
                   ? "Assisted (in person)"
                   : (r.method ?? "—")}
@@ -199,8 +201,8 @@ export default function RequestDetailPage() {
             </label>
             <label className="row" style={{ fontWeight: 400 }}>
               <input type="radio" name="mode" checked={mode === "confirm"} onChange={() => setMode("confirm")} />
-              Confirm here: after the national-ID login, the person agrees on this screen. The consent is active at
-              once, with no form and no check: the weakest proof.
+              Confirm here: after the national-ID login, the person agrees on this screen and you upload the form they
+              signed. The consent is active at once; nobody checks the form: the weakest proof.
             </label>
           </div>
         </div>
@@ -216,10 +218,16 @@ export default function RequestDetailPage() {
         />
       )}
 
-      {confirming && terms ? (
-        <ConfirmCard requestId={r.id} terms={terms} authenticated={authenticated} onDone={refresh} />
-      ) : (
-        <EvidenceCard requestId={r.id} evidence={evidence} editable={pending} onChange={refresh} />
+      <EvidenceCard requestId={r.id} evidence={evidence} editable={pending} onChange={refresh} />
+
+      {confirming && terms && (
+        <ConfirmCard
+          requestId={r.id}
+          terms={terms}
+          authenticated={authenticated}
+          hasSignedForm={hasSignedForm}
+          onDone={refresh}
+        />
       )}
 
       {(pending || cancellable) && (
@@ -313,7 +321,14 @@ function Timeline({
       when: authenticated ? r.subject_authentication?.authenticated_at : undefined,
       state: authenticated ? "done" : "current",
     });
-    steps.push({ label: "The person agrees on this screen", state: authenticated ? "current" : "todo" });
+    steps.push({
+      label: hasSignedForm ? "Signed form uploaded" : "Upload the signed form",
+      state: hasSignedForm ? "done" : authenticated ? "current" : "todo",
+    });
+    steps.push({
+      label: "The person agrees on this screen",
+      state: authenticated && hasSignedForm ? "current" : "todo",
+    });
   } else if (s === "pending") {
     if (authRequired) {
       steps.push({
@@ -387,11 +402,13 @@ function ConfirmCard({
   requestId,
   terms,
   authenticated,
+  hasSignedForm,
   onDone,
 }: {
   requestId: string;
   terms: ConfirmationTerms;
   authenticated: boolean;
+  hasSignedForm: boolean;
   onDone: (next?: ConsentRequest) => void;
 }) {
   const [agreed, setAgreed] = useState(false);
@@ -421,11 +438,19 @@ function ConfirmCard({
             />
             <span>{terms.statement}</span>
           </label>
+          {!hasSignedForm && (
+            <p className="muted">Upload the consent form the person signed (above) before you record the agreement.</p>
+          )}
           {confirm.error && (
             <div className="notice notice-error">{errText(confirm.error, "Could not record the agreement.")}</div>
           )}
           <div className="actions">
-            <button className="btn-primary" disabled={!agreed || confirm.isPending} onClick={() => confirm.mutate()}>
+            <button
+              className="btn-primary"
+              disabled={!agreed || !hasSignedForm || confirm.isPending}
+              title={hasSignedForm ? undefined : "Upload the signed consent form first"}
+              onClick={() => confirm.mutate()}
+            >
               {confirm.isPending ? "Recording…" : "Record the agreement"}
             </button>
           </div>

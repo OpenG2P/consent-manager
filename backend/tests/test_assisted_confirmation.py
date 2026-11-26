@@ -1,7 +1,8 @@
 # ruff: noqa: F401, F811  (fixtures imported from other test modules are test parameters)
 """Consent scenario 0, assisted confirmation: after the subject's national-ID
 login, the partner portal shows the consent's terms and one "I agree" makes
-the consent active at once (no signed form, no Consent Approver). Off unless
+the consent active at once. The signed form is uploaded first (required) and
+kept with the consent, but no Consent Approver checks it. Off unless
 the install enables it and the partner's policy (department: every scope
 policy; Exchange: the consent template, from the use-case policy) allows it.
 The signed-form flow (scenario 1) is unchanged."""
@@ -46,7 +47,8 @@ def branch(pm, new_partner):
     return p
 
 
-def confirm(pc, rid):
+def confirm(pc, rid, upload):
+    assert upload(pc, rid)[0] == 201
     status, terms = pc("GET", f"/consent-requests/{rid}/confirmation")
     assert status == 200, terms
     return pc("POST", f"/consent-requests/{rid}/confirm",
@@ -86,7 +88,7 @@ def test_policy_must_allow_it(assisted_on, esignet, as_partner, pm, new_partner,
 
 
 def test_confirmed_consent_is_active_at_once(call, assisted_on, esignet, as_partner, branch,
-                                             callback, raw):
+                                             callback, raw, upload):
     pc = as_partner(branch.audience)
     assert pc("GET", "/request-settings")[1]["assisted_confirmation"] is True
     rid = create(pc)["id"]
@@ -104,6 +106,15 @@ def test_confirmed_consent_is_active_at_once(call, assisted_on, esignet, as_part
                 - datetime.fromisoformat(terms["valid_from"]))
     assert timedelta(days=29) < validity <= timedelta(days=30)  # the install default (< P1Y)
 
+    # The signed form is required, as in scenario 1.
+    status, body = pc("POST", f"/consent-requests/{rid}/confirm",
+                      json={"statement": terms["statement"], "agreed": True})
+    assert status == 409 and "signed consent form" in body["error"]
+    assert upload(pc, rid, kind="other")[0] == 201  # another document is not enough
+    assert pc("POST", f"/consent-requests/{rid}/confirm",
+              json={"statement": terms["statement"], "agreed": True})[0] == 409
+    assert upload(pc, rid)[0] == 201
+
     status, req = pc("POST", f"/consent-requests/{rid}/confirm",
                      json={"statement": terms["statement"], "agreed": True})
     assert status == 200, req
@@ -115,19 +126,25 @@ def test_confirmed_consent_is_active_at_once(call, assisted_on, esignet, as_part
     status, consent = pc("GET", f"/consents/{req['consent_id']}")
     assert status == 200 and consent["status"] == "active"
     a = consent["assurance"]
-    assert a["method"] == "assisted_confirmation" and a["evidence"] == []
+    assert a["method"] == "assisted_confirmation"
+    assert a["evidence"] == ["other", "signed_form"]
     assert a["confirmed_by"] == f"{branch.audience}-operator"
     assert a["statement"] == terms["statement"] and len(a["statement_sha256"]) == 64
     assert a["subject_authenticated"] is True and a["subject_authentication"]["method"] == "OTP"
     scopes = {g["data_controller"]: sorted(g["effective_data_scopes"]) for g in consent["grants"]}
     assert scopes == {FR: ["farmer_personal_details"], CSR: ["crop_season", "measures"]}
 
-    # The partner's copy says how it was given, with the statement.
+    # The partner's copy says how it was given, with the statement and the
+    # documents; nobody verified them.
     status, _, content = _record(raw, pc, req["consent_id"])
-    statement = json.loads(zipfile.ZipFile(io.BytesIO(content)).read("consent-record.json"))
+    z = zipfile.ZipFile(io.BytesIO(content))
+    statement = json.loads(z.read("consent-record.json"))
     assert statement["how_given"] == "assisted_confirmation"
     assert statement["confirmation"]["statement"] == terms["statement"]
-    assert statement["evidence"] == []
+    assert sorted(e["kind"] for e in statement["evidence"]) == ["other", "signed_form"]
+    assert all(e["file"] in z.namelist() for e in statement["evidence"])
+    assert statement["verified_by"] is None and statement["verified_at"] is None
+    assert "not checked" in z.read("summary.html").decode()
     # Done once only.
     assert confirm_again(pc, rid, terms)[0] == 409
 
@@ -149,21 +166,22 @@ def test_wrong_statement_refused(assisted_on, esignet, as_partner, branch, callb
     assert status in (400, 422)  # agreed must be true
 
 
-def test_login_too_old(assisted_on, esignet, as_partner, branch, callback, monkeypatch):
+def test_login_too_old(assisted_on, esignet, as_partner, branch, callback, monkeypatch, upload):
     pc = as_partner(branch.audience)
     rid = create(pc)["id"]
     login(pc, rid, esignet, callback)
     monkeypatch.setattr(assisted_on, "assisted_confirmation_login_max_age_seconds", -1)
-    status, body = confirm(pc, rid)[0]
+    status, body = confirm(pc, rid, upload)[0]
     assert status == 409 and "too old" in body["error"]
 
 
-def test_validity_capped_by_a_shorter_request(assisted_on, esignet, as_partner, branch, callback):
+def test_validity_capped_by_a_shorter_request(assisted_on, esignet, as_partner, branch, callback,
+                                              upload):
     pc = as_partner(branch.audience)
     until = (datetime.now(timezone.utc) + timedelta(days=5)).isoformat()
     rid = create(pc, validity={"valid_until": until})["id"]
     login(pc, rid, esignet, callback)
-    (status, req), terms = confirm(pc, rid)
+    (status, req), terms = confirm(pc, rid, upload)
     assert status == 200, req
     assert datetime.fromisoformat(terms["valid_until"]) <= datetime.fromisoformat(until)
 
@@ -214,14 +232,15 @@ def test_exchange_template_must_allow_it(exchange_branch, templates, esignet, as
     assert access["templates"][0]["allow_assisted_confirmation"] is False
 
 
-def test_exchange_confirmed_from_template(exchange_branch, templates, esignet, as_partner, callback):
+def test_exchange_confirmed_from_template(exchange_branch, templates, esignet, as_partner, callback,
+                                          upload):
     _template_limits(templates, True)
     pc = as_partner(exchange_branch.audience)
     assert pc("GET", "/access")[1]["templates"][0]["allow_assisted_confirmation"] is True
     status, req = create_from_template(pc)
     assert status == 201, req
     login(pc, req["id"], esignet, callback)
-    (status, done), terms = confirm(pc, req["id"])
+    (status, done), terms = confirm(pc, req["id"], upload)
     assert status == 200, done
     # The template's longest validity (P10D) caps the install's 30 days.
     validity = (datetime.fromisoformat(terms["valid_until"])

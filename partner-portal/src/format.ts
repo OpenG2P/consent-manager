@@ -59,7 +59,10 @@ export function assuranceText(a?: Assurance | null): string {
   if (!a || !a.method) return "Not recorded";
   if (a.method === "assisted_confirmation") {
     const by = typeof a.confirmed_by === "string" ? ` (by ${a.confirmed_by})` : "";
-    return `Assisted confirmation: the person agreed after the national-ID login${by}; no signed form, no check by the Consent Manager`;
+    const form = (a.evidence ?? []).includes("signed_form")
+      ? "signed form kept, not checked by the Consent Manager"
+      : "no signed form, no check by the Consent Manager";
+    return `Assisted confirmation: the person agreed after the national-ID login${by}; ${form}`;
   }
   const method = a.method.charAt(0).toUpperCase() + a.method.slice(1).replace(/_/g, " ");
   const parts = [method];

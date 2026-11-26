@@ -273,7 +273,7 @@ class PartnerPortalController(BaseController):
     ):
         """The subject agreed to the statement shown (assisted confirmation):
         the consent is active at once. Needs the subject's recent national-ID
-        login; no signed form, no Consent Approver."""
+        login and the signed form uploaded; no Consent Approver checks it."""
         try:
             req, _ = await self.assisted.confirm(
                 request_id, user.partner_id, user.username, data.statement

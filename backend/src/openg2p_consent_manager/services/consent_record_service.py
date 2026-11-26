@@ -9,7 +9,8 @@ receipt:
                              receipts) that ties them together: the consent,
                              the receipt's and each file's SHA-256, the
                              subject's national-ID authentication and when the
-                             CM verified the evidence;
+                             CM verified the evidence (null for an assisted
+                             confirmation, whose form is kept, not checked);
 * ``consent-record.json``   the same statement, readable;
 * ``summary.html``          a printable summary;
 * ``cm-jwks.json``, ``README.txt``  how to check it all without the CM.
@@ -152,7 +153,7 @@ class ConsentRecordService(BaseService):
             "subject_authentication": assurance.get("subject_authentication"),
             # How the subject agreed: "assisted" (signed form, checked by the
             # CM) or "assisted_confirmation" (one "I agree" after the login,
-            # with the statement shown; no form, no check).
+            # with the statement shown; the signed form is kept, not checked).
             "how_given": assurance.get("method"),
             **(
                 {"confirmation": {
@@ -163,9 +164,14 @@ class ConsentRecordService(BaseService):
                 if assurance.get("method") == "assisted_confirmation" else {}
             ),
             # When the CM checked the evidence; the staff member is in the CM's
-            # own audit trail, not in the partner's copy.
-            "verified_by": "Consent Manager",
-            "verified_at": _iso(req.verified_at) if req else assurance.get("verified_at"),
+            # own audit trail, not in the partner's copy. An assisted
+            # confirmation's evidence is not checked: both are null.
+            **(
+                {"verified_by": None, "verified_at": None}
+                if assurance.get("method") == "assisted_confirmation" else
+                {"verified_by": "Consent Manager",
+                 "verified_at": _iso(req.verified_at) if req else assurance.get("verified_at")}
+            ),
         }
         jws = self.crypto.sign_jws(statement, typ=RECORD_TYPE)
         files += [
@@ -233,7 +239,9 @@ def _summary(s: dict) -> str:
     confirmation = s.get("confirmation")
     how = (
         "Assisted confirmation: the person agreed to the statement below after the "
-        "national-ID login (no signed form, no check by the Consent Manager)"
+        "national-ID login"
+        + ("; the signed form is kept below, not checked by the Consent Manager"
+           if s["evidence"] else " (no signed form, no check by the Consent Manager)")
         if confirmation else "Signed form, checked by the Consent Manager"
     )
     rows = "".join([
@@ -250,7 +258,8 @@ def _summary(s: dict) -> str:
         row("How given", e(how)),
         *([row("Statement agreed", e(confirmation.get("statement") or "—"))] if confirmation else []),
         row("Evidence", f"<ul>{evidence}</ul>"),
-        row("Verified by the Consent Manager", e(s["verified_at"] or "—")),
+        row("Verified by the Consent Manager",
+            e(s["verified_at"] or ("Not checked" if confirmation else "—"))),
         row("Receipt SHA-256", f"<code>{e(s['receipt']['sha256'])}</code>" if s.get("receipt") else "—"),
     ])
     signed = datetime.fromtimestamp(s["iat"], timezone.utc).isoformat()

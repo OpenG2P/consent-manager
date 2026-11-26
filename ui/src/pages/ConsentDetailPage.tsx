@@ -187,7 +187,9 @@ export default function ConsentDetailPage() {
           <p className="muted" style={{ marginTop: 0 }}>
             Assisted confirmation: after the national-ID login, the person agreed in the partner portal
             {typeof c.assurance.confirmed_by === "string" ? `, raised by partner user ${c.assurance.confirmed_by}` : ""}.
-            No signed form and no check by Consent Manager staff.
+            {Array.isArray(c.assurance.evidence) && c.assurance.evidence.includes("signed_form")
+              ? " The partner uploaded the signed form (below); Consent Manager staff do not check it."
+              : " No signed form and no check by Consent Manager staff."}
           </p>
           {typeof c.assurance.statement === "string" && (
             <blockquote style={{ margin: 0 }}>{c.assurance.statement}</blockquote>

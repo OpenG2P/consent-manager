@@ -2,6 +2,10 @@
 the partner portal, uploads the subject's signed form and submits it; CM staff
 verify the evidence and approve (the consent is created) or reject it.
 
+Consent scenario 0, assisted confirmation (``confirm``): the same request and
+signed form, but after the subject's national-ID login one "I agree" makes the
+consent active at once; nobody checks the form.
+
 Every partner call is scoped to the partner (audience) on the user's token: a
 request or consent of another partner is "not found".
 """
@@ -674,8 +678,10 @@ class AssistedConsentService(BaseService):
     ) -> tuple[ConsentRequest, ConsentArtefact]:
         """Assisted confirmation (scenario 0): the subject, authenticated with
         national ID moments ago, agreed to ``statement`` (the "I agree" tick).
-        The consent is active at once; no signed form, no Consent Approver.
-        The assurance records the login, the partner user and the statement."""
+        The signed consent form must be uploaded first, as in scenario 1, but
+        nobody checks it: the consent is active at once, with no Consent
+        Approver. The assurance records the login, the partner user, the
+        statement and the evidence kept."""
         async with async_session()() as session:
             req = await session.get(ConsentRequest, request_id, with_for_update=True)
             if not self._visible(req, audience):
@@ -695,6 +701,17 @@ class AssistedConsentService(BaseService):
                 raise LifecycleError(
                     409, "the subject must authenticate with national ID first"
                 )
+            kinds = (
+                await session.execute(
+                    select(ConsentEvidence.kind)
+                    .where(ConsentEvidence.consent_request_id == request_id)
+                    .distinct()
+                )
+            ).scalars().all()
+            if EvidenceKind.signed_form.value not in kinds:
+                raise LifecycleError(
+                    409, "upload the signed consent form before recording the agreement"
+                )
             at = _aware(auth.auth_timestamp or auth.created_at)
             max_age = timedelta(seconds=_config.assisted_confirmation_login_max_age_seconds)
             if now - at > max_age:
@@ -703,7 +720,9 @@ class AssistedConsentService(BaseService):
                 )
             assurance = {
                 "method": ASSISTED_CONFIRMATION,
-                "evidence": [],
+                # Kept with the consent and in the partner's consent record;
+                # not checked by the CM (no Consent Approver in scenario 0).
+                "evidence": sorted(set(kinds)),
                 "confirmed_by": username,
                 "confirmed_at": now.isoformat(),
                 "statement": expected,
