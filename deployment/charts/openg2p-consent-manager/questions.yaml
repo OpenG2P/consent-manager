@@ -233,7 +233,7 @@ questions:
   group: Exchange
   show_if: global.agriStackExchange.role=exchange
 - variable: global.agriStackExchange.consentTemplateSourceUrl
-  description: "Where this CM reads the consent templates offered to each partner (in-cluster URL of the template collection; GET <url>?partner=<id>). Partner-portal and lifecycle consents here are made from one: its purpose, scopes per registry and limits. Empty = http://agri-composite-api/composite/v1/internal/consent-templates (the Composite in this namespace)."
+  description: "Where this CM reads the consent templates offered to each partner (in-cluster URL of the template collection; GET <url>?partner=<id>). Partner-portal and lifecycle consents here are made from one: its purpose, scopes per registry and limits. Empty = http://composite-api/composite/v1/internal/consent-templates (the Composite in this namespace, release composite)."
   type: string
   default: ""
   label: Consent Template Source URL

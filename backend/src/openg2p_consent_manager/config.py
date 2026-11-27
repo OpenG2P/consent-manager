@@ -201,7 +201,7 @@ class Settings(BaseSettings):
     #   GET {consent_template_source_url}?partner=<audience>
     #   GET {consent_template_source_url}/{code}?partner=<audience>
     # Empty → such consents cannot be made (503, fail closed).
-    consent_template_source_url: str = ""  # e.g. http://agri-composite-api/composite/v1/internal/consent-templates
+    consent_template_source_url: str = ""  # e.g. http://composite-api/composite/v1/internal/consent-templates
     consent_template_fetch_timeout_seconds: float = 3.0
     # How long a template answer is reused (per pod); capped by the source's
     # Cache-Control max-age when smaller.
