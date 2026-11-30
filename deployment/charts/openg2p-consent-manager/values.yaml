@@ -74,6 +74,10 @@ global:
     negativeTtlSeconds: 30
     fetchTimeoutSeconds: 3
 
+  # IAM staff-portal API of commons. The iam-register Job pushes the console's
+  # tile there, so it shows in the Staff Portal.
+  iamServiceUrl: 'http://commons-services-iam-staff-portal-api'
+
   # Partner Management staff UI, linked from the CM console (partners and
   # their policies are managed there).
   partnerManagementUiUrl: 'https://partner-management.{{ tpl .Values.global.baseDomain $ }}'
@@ -357,6 +361,42 @@ ui:
     periodSeconds: 10
   # Client id of the PUBLIC browser client provisioned in keycloak-init above.
   clientId: consent-manager-ui
+
+# ── IAM registration ────────────────────────────────────────────────────────
+# Pushes the console's tile and roles into IAM (staff_portal_applications), so
+# the Consent Manager shows in the Staff Portal, enabled for users with a role
+# of the global.consentManagerAuthClientId client. Needs the console (ui) and
+# keycloak-init (the client secret it creates). An umbrella chart (commons)
+# sets runAsHook: false, so the Job runs as a regular resource.
+iamRegister:
+  enabled: true
+  runAsHook: true
+  applicationDescription: "Consent Manager"
+  # Secret keycloak-init creates for the client (named after it).
+  clientSecretName: '{{ tpl .Values.global.consentManagerAuthClientId $ }}'
+  clientSecretKey: client_secret
+  image:
+    repository: curlimages/curl
+    tag: "8.11.1"
+    pullPolicy: IfNotPresent
+  backoffLimit: 5
+  tokenMaxAttempts: 30
+  registerMaxAttempts: 10
+  ttlSecondsAfterFinished: 600
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "20"
+    "helm.sh/hook-delete-policy": before-hook-creation
+  payloadAnnotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "19"
+    "helm.sh/hook-delete-policy": before-hook-creation
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
 
 # ── Partner portal (OFF by default) ─────────────────────────────────────────
 # SPA for partner users (e.g. bank staff) to collect assisted consent: create a

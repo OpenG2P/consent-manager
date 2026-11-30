@@ -1,0 +1,23 @@
+{{- if and .Values.iamRegister.enabled .Values.ui.enabled (index .Values "keycloak-init" "enabled") }}
+# Catalog the Consent Manager console pushes into IAM (tile and roles).
+# application_mnemonic and application_url are substituted at runtime.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-cm-iam-register-payload
+  labels:
+    app.kubernetes.io/name: iam-register
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  {{- /* Hook annotations only when runAsHook (default true). An umbrella chart sets
+       runAsHook: false so this runs as a regular resource: nulls in a parent chart's
+       values.yaml cannot remove a subchart's default annotations. */}}
+  {{- if ne (toString .Values.iamRegister.runAsHook) "false" }}
+  {{- with .Values.iamRegister.payloadAnnotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- end }}
+data:
+  payload.json: |-
+{{ .Files.Get "files/iam-registration/payload.json" | indent 4 }}
+{{- end }}
