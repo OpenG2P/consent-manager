@@ -5,7 +5,8 @@ import { api, ApiError } from "../api/client";
 import { useAccess, useRequestSettings } from "../api/hooks";
 import type { ConsentRequestCreate, ConsentTemplate } from "../api/types";
 import { dayEnd, dayStart, today } from "../format";
-import { CodeSelect, codeLabels } from "./FormControls";
+import { codeLabels } from "./FormControls";
+import { SubjectFields, otherRequiredIds, subjectIdTypes } from "./SubjectFields";
 import { ErrorNotice } from "./Status";
 import { TemplateFacts } from "./TemplateFacts";
 
@@ -50,7 +51,7 @@ export default function TemplateRequestForm() {
 
   const [idType, setIdType] = useState("FAYDA_FAN");
   const [idValue, setIdValue] = useState("");
-  const requiredIds = (settings.data?.required_subject_identifiers ?? []).filter((t) => t !== idType);
+  const requiredIds = otherRequiredIds(settings.data?.required_subject_identifiers, idType);
   const [extraIds, setExtraIds] = useState<Record<string, string>>({});
   const [validFrom, setValidFrom] = useState("");
   const [validUntil, setValidUntil] = useState("");
@@ -65,19 +66,21 @@ export default function TemplateRequestForm() {
   // from it in every case).
   const mdsIdTypes = settings.data?.subject_id_types ?? null;
   const idTypeLabels = useMemo(() => codeLabels(mdsIdTypes), [mdsIdTypes]);
+  const subjectAuth = settings.data?.subject_auth;
   const idTypeOptions = useMemo(() => {
     const allowed = template?.allowed_subject_id_types ?? [];
     const mds = mdsIdTypes?.values.map((v) => v.code) ?? [];
-    return [...new Set(allowed.length ? allowed : mds.length ? mds : BASE_ID_TYPES)];
-  }, [template, mdsIdTypes]);
+    return subjectIdTypes([...new Set(allowed.length ? allowed : mds.length ? mds : BASE_ID_TYPES)], subjectAuth);
+  }, [template, mdsIdTypes, subjectAuth]);
 
   useEffect(() => {
-    const allowed = template?.allowed_subject_id_types ?? [];
-    if (allowed.length && !allowed.includes(idType)) setIdType(allowed[0]);
-  }, [template, idType]);
+    if (idTypeOptions.length && !idTypeOptions.includes(idType)) setIdType(idTypeOptions[0]);
+  }, [idTypeOptions, idType]);
 
   const problems: string[] = [];
   if (!template) problems.push("Choose a consent template.");
+  if (template && idTypeOptions.length === 0)
+    problems.push("This consent template accepts no ID the subject can log in with (the national ID).");
   if (!idValue.trim()) problems.push("Enter the subject's ID.");
   for (const t of requiredIds) if (!(extraIds[t] ?? "").trim()) problems.push(`Enter the subject's ${t}.`);
   const allowedTypes = template?.allowed_subject_id_types ?? [];
@@ -180,39 +183,17 @@ export default function TemplateRequestForm() {
 
           <div className="card">
             <h3 className="card-title">Subject</h3>
-            <div className="grid-2">
-              <div className="field">
-                <label htmlFor="id-type">ID type</label>
-                <CodeSelect id="id-type" value={idType} onChange={setIdType} options={idTypeOptions} labels={idTypeLabels} />
-              </div>
-              <div className="field">
-                <label htmlFor="id-value">ID number</label>
-                <input
-                  id="id-value"
-                  type="text"
-                  autoComplete="off"
-                  value={idValue}
-                  onChange={(e) => setIdValue(e.target.value)}
-                  placeholder="As on the subject's ID"
-                />
-              </div>
-            </div>
-            {requiredIds.map((t) => (
-              <div className="grid-2" key={t}>
-                <div className="field">
-                  <label htmlFor={`id-${t}`}>{t}</label>
-                  <input
-                    id={`id-${t}`}
-                    type="text"
-                    autoComplete="off"
-                    value={extraIds[t] ?? ""}
-                    onChange={(e) => setExtraIds({ ...extraIds, [t]: e.target.value })}
-                    placeholder={`The subject's ${t}`}
-                  />
-                  <div className="hint">Required. Consent Manager staff check it in the registry before approving.</div>
-                </div>
-              </div>
-            ))}
+            <SubjectFields
+              idType={idType}
+              onIdType={setIdType}
+              idTypeOptions={idTypeOptions}
+              idTypeLabels={idTypeLabels}
+              idValue={idValue}
+              onIdValue={setIdValue}
+              requiredIds={requiredIds}
+              extraIds={extraIds}
+              onExtraIds={setExtraIds}
+            />
           </div>
 
           <div className="card">

@@ -17,6 +17,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from test_assisted_consent import (  # noqa: F401  (fixtures)
+    request_body,
     PDF,
     STAFF,
     as_partner,
@@ -307,9 +308,10 @@ def test_id_type_without_national_id_and_closed_requests(portal, esignet, as_par
                                                          monkeypatch):
     pc = as_partner(bank.audience)
     monkeypatch.setattr(portal.config, "subject_auth_id_types", ["NATIONAL_ID"])
-    rid = create(pc)["id"]  # a FAYDA_FAN subject
-    status, body = pc("POST", f"/consent-requests/{rid}/subject-auth")
-    assert status == 422 and "FAYDA_FAN" in body["error"]
+    # A FAYDA_FAN subject cannot log in with a NATIONAL_ID login: refused when it is
+    # created, rather than at the login.
+    status, body = pc("POST", "/consent-requests", json=request_body())
+    assert status == 422 and "NATIONAL_ID" in body["error"] and "FAYDA_FAN" in body["error"]
     monkeypatch.setattr(portal.config, "subject_auth_id_types", ["FAYDA_FAN"])
     rid = create(pc)["id"]
     status, started = pc("POST", f"/consent-requests/{rid}/subject-auth")

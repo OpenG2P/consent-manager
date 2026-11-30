@@ -212,8 +212,21 @@ class AssistedConsentService(BaseService):
             None if by_template else await self.lifecycle.resolve_grants(audience, data.grants)
         )
 
+        # With the national-ID login on, the subject is the person who logs in: a
+        # subject of another ID type could never authenticate, so the request
+        # could never be submitted. Refuse it now, with the reason.
+        subject_type = data.subject_id.type.strip()
+        if self.subject_auth.enabled and subject_type not in _config.subject_auth_id_types:
+            raise LifecycleError(
+                422,
+                f"the subject logs in with national ID, so its ID must be one of "
+                f"{', '.join(_config.subject_auth_id_types)} (not {subject_type}); "
+                f"give other IDs as subject identifiers",
+            )
         given = {i.type.strip(): i.value.strip() for i in data.subject_identifiers}
-        missing = [t for t in _config.subject_required_identifiers if t not in given]
+        # A required ID may be the subject ID itself.
+        have = set(given) | {subject_type}
+        missing = [t for t in _config.subject_required_identifiers if t not in have]
         if missing:
             raise LifecycleError(422, f"the subject's {', '.join(missing)} is required")
 

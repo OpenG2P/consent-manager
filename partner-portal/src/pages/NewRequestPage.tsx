@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import { useAccess, useRequestSettings } from "../api/hooks";
 import type { ConsentRequestCreate, ScopePolicy } from "../api/types";
 import { CheckboxGroup, CodeSelect, codeLabels } from "../components/FormControls";
+import { SubjectFields, otherRequiredIds, subjectIdTypes } from "../components/SubjectFields";
 import { ErrorNotice } from "../components/Status";
 import TemplateRequestForm from "../components/TemplateRequestForm";
 import { dayEnd, dayStart, today } from "../format";
@@ -35,7 +36,7 @@ function ScopeRequestForm() {
   const [idValue, setIdValue] = useState("");
   // Other identifiers the CM requires (e.g. FARMER_ID in Agri Stack).
   const settings = useRequestSettings();
-  const requiredIds = (settings.data?.required_subject_identifiers ?? []).filter((t) => t !== idType);
+  const requiredIds = otherRequiredIds(settings.data?.required_subject_identifiers, idType);
   const [extraIds, setExtraIds] = useState<Record<string, string>>({});
   const [purpose, setPurpose] = useState("");
   const [scopes, setScopes] = useState<Record<string, string[]>>({});
@@ -61,12 +62,17 @@ function ScopeRequestForm() {
   const idTypeLabels = useMemo(() => codeLabels(mdsIdTypes), [mdsIdTypes]);
   const purposeLabels = useMemo(() => codeLabels(mdsPurposes), [mdsPurposes]);
 
+  const subjectAuth = settings.data?.subject_auth;
   const idTypeOptions = useMemo(() => {
-    if (mdsIdTypes) return mdsIdTypes.values.map((v) => v.code);
+    if (mdsIdTypes) return subjectIdTypes(mdsIdTypes.values.map((v) => v.code), subjectAuth);
     const s = new Set(BASE_ID_TYPES);
     list.forEach((b) => b.allowed_subject_id_types.forEach((t) => s.add(t)));
-    return [...s];
-  }, [list, mdsIdTypes]);
+    return subjectIdTypes([...s], subjectAuth);
+  }, [list, mdsIdTypes, subjectAuth]);
+
+  useEffect(() => {
+    if (idTypeOptions.length && !idTypeOptions.includes(idType)) setIdType(idTypeOptions[0]);
+  }, [idTypeOptions, idType]);
 
   // The purposes the chosen registries' policies allow; a policy that allows
   // any purpose (empty list) offers the Master Data list, else free text.
@@ -160,39 +166,17 @@ function ScopeRequestForm() {
         <form onSubmit={onSubmit}>
           <div className="card">
             <h3 className="card-title">Subject</h3>
-            <div className="grid-2">
-              <div className="field">
-                <label htmlFor="id-type">ID type</label>
-                <CodeSelect id="id-type" value={idType} onChange={setIdType} options={idTypeOptions} labels={idTypeLabels} />
-              </div>
-              <div className="field">
-                <label htmlFor="id-value">ID number</label>
-                <input
-                  id="id-value"
-                  type="text"
-                  autoComplete="off"
-                  value={idValue}
-                  onChange={(e) => setIdValue(e.target.value)}
-                  placeholder="As on the subject's ID"
-                />
-              </div>
-            </div>
-            {requiredIds.map((t) => (
-              <div className="grid-2" key={t}>
-                <div className="field">
-                  <label htmlFor={`id-${t}`}>{t}</label>
-                  <input
-                    id={`id-${t}`}
-                    type="text"
-                    autoComplete="off"
-                    value={extraIds[t] ?? ""}
-                    onChange={(e) => setExtraIds({ ...extraIds, [t]: e.target.value })}
-                    placeholder={`The subject's ${t}`}
-                  />
-                  <div className="hint">Required. Consent Manager staff check it in the registry before approving.</div>
-                </div>
-              </div>
-            ))}
+            <SubjectFields
+              idType={idType}
+              onIdType={setIdType}
+              idTypeOptions={idTypeOptions}
+              idTypeLabels={idTypeLabels}
+              idValue={idValue}
+              onIdValue={setIdValue}
+              requiredIds={requiredIds}
+              extraIds={extraIds}
+              onExtraIds={setExtraIds}
+            />
           </div>
 
           <div className="card">

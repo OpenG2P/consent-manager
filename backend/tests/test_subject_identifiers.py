@@ -75,3 +75,21 @@ def test_request_without_identifiers(call, portal, as_partner, bank, upload):
     pc("POST", f"/consent-requests/{rid}/submit")
     status, done = call("POST", f"{STAFF}/{rid}/approve", json={})
     assert status == 200, done
+
+
+def test_the_subject_id_counts_as_a_required_identifier(portal, farmer_id_required, as_partner, bank):
+    # Without the national-ID login a Farmer ID subject is the Farmer ID: the required-identifier
+    # check passes (the partner's policy may still refuse the ID type, as this test partner's does).
+    status, body = _create(as_partner(bank.audience), subject_id=FARMER)
+    assert "is required" not in str(body.get("error", "")), body
+
+
+def test_with_national_id_login_the_subject_is_the_national_id(portal, farmer_id_required, as_partner, bank,
+                                                               monkeypatch):
+    monkeypatch.setattr(portal.config, "subject_auth_enabled", True)
+    monkeypatch.setattr(portal.config, "subject_auth_id_types", ["FAYDA_FAN"])
+    pc = as_partner(bank.audience)
+    status, body = _create(pc, subject_id=FARMER)
+    assert status == 422 and "national ID" in body["error"] and "FARMER_ID" in body["error"]
+    status, req = _create(pc, subject_identifiers=[FARMER])  # the national ID subject, the Farmer ID beside it
+    assert status == 201, req
