@@ -291,14 +291,13 @@ class Settings(BaseSettings):
     # ── Assisted confirmation (consent scenario 0) ───────────────────────────
     # Instead of a signed form and a Consent Approver: after the subject's
     # national-ID login, the partner portal shows the consent's terms and one
-    # "I agree" tick makes the consent active at once. The weakest proof: off
-    # unless enabled here AND allowed by the partner's policy
+    # "I agree" tick makes the consent active at once. The weakest proof. No
+    # install switch: offered wherever the national-ID login is on
+    # (subject_auth_enabled) and the partner's policy allows it
     # (allow_assisted_confirmation: at the Exchange on the use-case policy, read
-    # through the consent template; elsewhere on each scope policy). Needs
-    # subject_auth_enabled. The consent covers every scope requested; its
-    # validity is set here (capped by the policy or template), not by the
-    # partner user.
-    assisted_confirmation_enabled: bool = False
+    # through the consent template; elsewhere on each scope policy). The
+    # consent covers every scope requested; its validity is set here (capped by
+    # the policy or template), not by the partner user.
     assisted_confirmation_validity_days: int = 30
     # The national-ID login must be this recent when the tick is submitted.
     assisted_confirmation_login_max_age_seconds: int = 600

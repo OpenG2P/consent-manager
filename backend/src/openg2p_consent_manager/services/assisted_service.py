@@ -615,14 +615,11 @@ class AssistedConsentService(BaseService):
 
     async def _confirmation_terms(self, req, now: datetime):
         """The consent an assisted confirmation of ``req`` makes, after checking
-        it is allowed: on for the install (with national-ID login), and allowed
-        by the consent template (exchange role) or by the scope policy of every
-        registry. Every requested scope must be granted: no scope is dropped.
+        it is allowed: the national-ID login is on, and the consent template
+        (exchange role) or the scope policy of every registry allows it. Every requested scope must be granted: no scope is dropped.
         The validity is the install's default, capped by the template's or the
         policies' longest and by a shorter one on the request.
         Returns (grants, fetch_type, valid_from, valid_until, ceiling, statement)."""
-        if not _config.assisted_confirmation_enabled:
-            raise LifecycleError(403, "assisted confirmation is not enabled")
         if not self.subject_auth.enabled:
             raise LifecycleError(
                 409, "assisted confirmation needs national-ID authentication of the subject, "

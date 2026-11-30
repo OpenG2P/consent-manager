@@ -306,9 +306,9 @@ class PartnerPortalController(BaseController):
             consent_by="template" if consent_by_template() else "scopes",
             required_subject_identifiers=_config.subject_required_identifiers,
             subject_auth=await self.subject_auth_config(user),
-            assisted_confirmation=bool(
-                _config.assisted_confirmation_enabled and self.subject_auth.enabled
-            ),
+            # Offered with the national-ID login; the partner's policy decides
+            # per request (refused at /confirmation when it does not allow it).
+            assisted_confirmation=bool(self.subject_auth.enabled),
             **lists,
         )
 

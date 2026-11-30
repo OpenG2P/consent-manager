@@ -32,7 +32,6 @@ from test_template_consent import create as create_from_template
 @pytest.fixture
 def assisted_on(portal, monkeypatch):
     config = portal.config
-    monkeypatch.setattr(config, "assisted_confirmation_enabled", True)
     monkeypatch.setattr(config, "assisted_confirmation_validity_days", 30)
     monkeypatch.setattr(config, "assisted_confirmation_login_max_age_seconds", 600)
     return config
@@ -55,14 +54,16 @@ def confirm(pc, rid, upload):
               json={"statement": terms["statement"], "agreed": True}), terms
 
 
-def test_off_by_default(portal, esignet, as_partner, branch, callback):
+def test_no_install_switch_the_policy_decides(portal, esignet, as_partner, branch, callback):
+    # With the national-ID login on it is offered; the partner's policy (allowed here) decides.
     pc = as_partner(branch.audience)
     status, settings = pc("GET", "/request-settings")
-    assert status == 200 and settings["assisted_confirmation"] is False
+    assert status == 200 and settings["assisted_confirmation"] is True
+    assert not hasattr(portal.config, "assisted_confirmation_enabled")
     rid = create(pc)["id"]
     login(pc, rid, esignet, callback)
     status, body = pc("GET", f"/consent-requests/{rid}/confirmation")
-    assert status == 403 and "not enabled" in body["error"]
+    assert status == 200, body
 
 
 def test_needs_national_id_login_enabled(assisted_on, as_partner, branch):
