@@ -1,6 +1,6 @@
 """Consent templates, read from a template source (exchange role).
 
-At the Exchange a consent made through the partner portal or the lifecycle API
+At the Exchange a consent made through the Partner Consent Portal or the lifecycle API
 is made from a consent template offered to the partner. A template names a
 purpose, the scopes it needs per registry (data controller) and limits; the
 Consent Manager records the purpose and the grants, with the template's code

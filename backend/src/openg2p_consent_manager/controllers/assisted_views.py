@@ -1,4 +1,4 @@
-"""Response builders shared by the partner portal and staff verification APIs."""
+"""Response builders shared by the Partner Consent Portal and staff verification APIs."""
 from typing import Optional
 from urllib.parse import quote
 

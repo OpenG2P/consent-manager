@@ -1,6 +1,6 @@
-"""Code lists read from the Master Data Service (partner portal choices).
+"""Code lists read from the Master Data Service (Partner Consent Portal choices).
 
-The purposes and subject ID types a partner user picks in the partner portal
+The purposes and subject ID types a partner user picks in the Partner Consent Portal
 come from Master Data code lists (``mds_purpose_list_code``,
 ``mds_subject_id_type_list_code``), as Partner Management's policy form does:
 

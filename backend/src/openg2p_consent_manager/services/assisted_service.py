@@ -1,5 +1,5 @@
 """Assisted consent (consent scenario 1): a partner user creates the request in
-the partner portal, uploads the subject's signed form and submits it; CM staff
+the Partner Consent Portal, uploads the subject's signed form and submits it; CM staff
 verify the evidence and approve (the consent is created) or reject it.
 
 Consent scenario 0, assisted confirmation (``confirm``): the same request and

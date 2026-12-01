@@ -1,4 +1,4 @@
-# OpenG2P Consent Partner Portal
+# OpenG2P Partner Consent Portal
 
 Web app for **partner users** (employees of a partner such as a bank) to obtain a subject's consent
 in person (consent scenario 1, "assisted") and use it:

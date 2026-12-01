@@ -20,9 +20,9 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <NavLink to="/consents" className="brand" title="Partner Portal">
+        <NavLink to="/consents" className="brand" title="Partner Consent Portal">
           <img src="/openg2p-logo-horizontal.svg" alt="OpenG2P" className="brand-logo" />
-          <span className="brand-product">Partner Portal</span>
+          <span className="brand-product">Partner Consent Portal</span>
         </NavLink>
         <nav className="nav">
           <NavLink to="/consents" className={navClass}>
@@ -58,7 +58,7 @@ export default function Layout() {
           )}
           {me.data && <Outlet />}
         </div>
-        <footer className="footer">OpenG2P Consent Manager · partner portal · consent you can prove</footer>
+        <footer className="footer">OpenG2P Consent Manager · Partner Consent Portal · consent you can prove</footer>
       </main>
     </div>
   );

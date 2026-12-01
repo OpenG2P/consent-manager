@@ -276,75 +276,75 @@ questions:
   group: Exchange
   show_if: global.agriStackExchange.role=department
 
-# --------------------------- Partner portal -------------------------
+# --------------------------- Partner Consent Portal -------------------------
 # Off by default: a standalone install leaves this alone. ON deploys the
-# partner portal SPA, provisions the Keycloak `partner` realm + client, gives
+# Partner Consent Portal SPA, provisions the Keycloak `partner` realm + client, gives
 # the staff api the partner-realm token settings and turns on evidence storage.
 - variable: partnerPortal.enabled
   description: "Turn on where partners' staff collect consent in this Consent Manager: in person, with the subject's national-ID login and signed form, checked by CM staff (e.g. on the Exchange's install). A registry's own install does not need it today: partners that call the registry directly present a consent they collected and signed themselves. Creates the Keycloak realm `partner` with its client, roles and partner_id attribute; partner users are then added in Keycloak. Also turns on evidence storage."
   type: boolean
   default: false
-  label: Partner Portal
-  group: Partner portal
+  label: Partner Consent Portal
+  group: Partner Consent Portal
 - variable: global.consentPartnerPortalHostname
-  description: Hostname of the partner portal (also its Keycloak client's redirect URI)
+  description: Hostname of the Partner Consent Portal (also its Keycloak client's redirect URI)
   type: string
-  label: Partner Portal Hostname
-  group: Partner portal
+  label: Partner Consent Portal Hostname
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true
 - variable: partnerPortal.subjectAuth.enabled
   description: "The subject's national-ID login through eSignet, mandatory on every request (with the signed form and the staff check). Needs eSignet (and, for testing, the mock identity system) in the namespace; a job registers this CM's client in eSignet."
   type: boolean
   default: false
   label: Require National-ID Login (eSignet)
-  group: Partner portal
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true&&global.agriStackExchange.role!=exchange
 - variable: partnerPortal.requiredSubjectIdentifiers
   description: "Comma-separated identifiers every request must carry besides the subject ID, checked by staff in the registry before approving. Empty = none; for the exchange role, FARMER_ID."
   type: string
   default: ""
   label: Required Subject Identifiers
-  group: Partner portal
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true
 - variable: masterData.url
   description: "Master Data Service (staff API) whose code lists give the portal's purposes and subject ID types, read with this release's consent-manager Keycloak client (service account). With a list loaded, requests naming other values are refused; if Master Data is unreachable, or the list is not in the country's Master Data, they are free text. Empty = free text."
   type: string
   default: http://commons-services-master-data-api
   label: Master Data URL
-  group: Partner portal
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true
 - variable: masterData.purposeListCode
   description: Master Data list of consent purposes offered in the portal. Empty = free text.
   type: string
   default: CONSENT_PURPOSE
   label: Purposes List Code
-  group: Partner portal
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true
 - variable: masterData.subjectIdTypeListCode
   description: Master Data list of subject ID types offered in the portal. Empty = free text.
   type: string
   default: SUBJECT_ID_TYPE
   label: Subject ID Types List Code
-  group: Partner portal
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true
 - variable: evidence.s3.endpoint
   description: "S3 endpoint for the uploaded signed consent forms (commons Garage by default). The bucket must exist and the key be allowed on it."
   type: string
   default: http://commons-garage:3900
   label: Evidence Storage Endpoint
-  group: Partner portal
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true
 - variable: evidence.s3.bucket
   description: Bucket for the signed consent forms
   type: string
   default: consent-evidence
   label: Evidence Bucket
-  group: Partner portal
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true
 - variable: evidence.s3.existingSecret
   description: "Secret holding the S3 access key (key root-user) and secret key (key root-password). Default: the commons Garage Secret commons-minio."
   type: string
   default: commons-minio
   label: Evidence Storage Secret
-  group: Partner portal
+  group: Partner Consent Portal
   show_if: partnerPortal.enabled=true

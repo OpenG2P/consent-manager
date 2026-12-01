@@ -16,7 +16,7 @@
     },
     {
       "role_mnemonic": "CONSENT_MANAGER_APPROVER",
-      "role_description": "Consent Approver: checks and approves or rejects consents collected in the partner portal.",
+      "role_description": "Consent Approver: checks and approves or rejects consents collected in the Partner Consent Portal.",
       "active": true,
       "permissions": []
     }

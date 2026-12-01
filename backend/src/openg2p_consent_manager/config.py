@@ -192,7 +192,7 @@ class Settings(BaseSettings):
     receipt_jwks_refresh_cooldown_seconds: int = 10
     receipt_fetch_timeout_seconds: float = 3.0
     # Exchange role (receipt_issuer and receipt_presenters set): consents made
-    # here through the partner portal or the lifecycle API are made from a
+    # here through the Partner Consent Portal or the lifecycle API are made from a
     # consent template offered to the partner — a code, title, purpose, the
     # scopes per registry (required / optional) and limits (subject ID types,
     # longest validity). Templates are read from a template source (at the
@@ -207,7 +207,7 @@ class Settings(BaseSettings):
     # Cache-Control max-age when smaller.
     consent_template_cache_ttl_seconds: int = 60
 
-    # ── Partner portal: partner users (consent scenario 1) — off by default ──
+    # ── Partner Consent Portal: partner users (consent scenario 1) — off by default ──
     # Partner users log in to the Keycloak `partner` realm (not the staff realm)
     # and carry a `partner_id` claim (the partner's audience, e.g. bank-a).
     # Empty issuer → the partner-portal API answers 404. Tokens are always
@@ -243,7 +243,7 @@ class Settings(BaseSettings):
     # ── Subject authentication with national ID (consent scenario 1, phase 2) ──
     # The subject (e.g. a farmer at the bank) proves who they are through an
     # OIDC provider such as eSignet (OTP, biometrics) during an assisted request:
-    # the partner portal opens the provider's login, the provider redirects to
+    # the Partner Consent Portal opens the provider's login, the provider redirects to
     # the callback below, and the CM checks the result. When enabled it is
     # MANDATORY: an assisted request cannot be submitted until its subject has
     # authenticated (and the signed form is still required).
@@ -264,7 +264,7 @@ class Settings(BaseSettings):
     subject_auth_private_key_path: str = ""
     subject_auth_private_key_pem: str = ""
     subject_auth_key_kid: str = ""  # empty → the client ID (as registered)
-    # Where the provider sends the browser back: the partner portal's host routes
+    # Where the provider sends the browser back: the Partner Consent Portal's host routes
     # /consent/v1/partner-portal/ to this API, e.g.
     # https://consent-partner-portal.<domain>/consent/v1/partner-portal/subject-auth/callback
     subject_auth_redirect_uri: str = ""
@@ -290,7 +290,7 @@ class Settings(BaseSettings):
 
     # ── Assisted confirmation (consent scenario 0) ───────────────────────────
     # Instead of a signed form and a Consent Approver: after the subject's
-    # national-ID login, the partner portal shows the consent's terms and one
+    # national-ID login, the Partner Consent Portal shows the consent's terms and one
     # "I agree" tick makes the consent active at once. The weakest proof. No
     # install switch: offered wherever the national-ID login is on
     # (subject_auth_enabled) and the partner's policy allows it
@@ -302,8 +302,8 @@ class Settings(BaseSettings):
     # The national-ID login must be this recent when the tick is submitted.
     assisted_confirmation_login_max_age_seconds: int = 600
 
-    # ── Master Data code lists (partner portal choices) ─────────────────────
-    # Purposes and subject ID types offered in the partner portal's request
+    # ── Master Data code lists (Partner Consent Portal choices) ─────────────
+    # Purposes and subject ID types offered in the Partner Consent Portal's request
     # form, read from the Master Data Service's staff API
     # (POST {mds_url}/catalogue/get_list_values) with a client-credentials
     # token of the CM's own Keycloak client (never the user's token), as

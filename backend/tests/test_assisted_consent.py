@@ -1,7 +1,7 @@
 """Consent scenario 1 (assisted, in person), Phase 1.
 
 Partner users (partner realm tokens, verified here against an in-process key)
-create requests in the partner portal API, upload the signed form (object
+create requests in the Partner Consent Portal API, upload the signed form (object
 storage replaced by an in-memory store) and submit; staff approve or reject;
 the stored consent is then presented at /validate by its ID — with
 issue_receipts, receipts in the exchange format.

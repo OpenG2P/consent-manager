@@ -1,4 +1,4 @@
-"""Partner portal (consent scenario 1) and staff verification of assisted
+"""Partner Consent Portal (consent scenario 1) and staff verification of assisted
 consents."""
 from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional

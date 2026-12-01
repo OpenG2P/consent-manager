@@ -91,7 +91,7 @@ class Initializer(BaseInitializer):
             # access policies are managed in Partner Management.)
             DecisionsController().post_init()
             # Consent scenario 1: staff verify assisted consents; partner users
-            # (partner realm, own token check) use the partner portal API.
+            # (partner realm, own token check) use the Partner Consent Portal API.
             ConsentVerificationController().post_init()
             # Staff view of a consent, and revocation on the subject's request.
             StaffConsentController().post_init()

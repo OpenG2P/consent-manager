@@ -185,7 +185,7 @@ export default function ConsentDetailPage() {
         <div className="card">
           <h3 className="card-title">How it was given</h3>
           <p className="muted" style={{ marginTop: 0 }}>
-            Assisted confirmation: after the national-ID login, the person agreed in the partner portal
+            Assisted confirmation: after the national-ID login, the person agreed in the Partner Consent Portal
             {typeof c.assurance.confirmed_by === "string" ? `, raised by partner user ${c.assurance.confirmed_by}` : ""}.
             {Array.isArray(c.assurance.evidence) && c.assurance.evidence.includes("signed_form")
               ? " The partner uploaded the signed form (below); Consent Manager staff do not check it."

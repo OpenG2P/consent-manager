@@ -22,7 +22,7 @@ export function dateTime(iso?: string | null): string {
 }
 
 // Staff inbox for assisted consents: a partner user raised the request in the
-// partner portal and uploaded the form the subject signed. Approvers check the
+// Partner Consent Portal and uploaded the form the subject signed. Approvers check the
 // form against the subject and the request, then approve (the consent becomes
 // active) or reject.
 export default function VerificationsPage() {
@@ -63,7 +63,7 @@ export default function VerificationsPage() {
         </select>
       </div>
       <p className="muted" style={{ marginTop: 0, marginBottom: 24 }}>
-        Consents collected in the partner portal, waiting for a staff check
+        Consents collected in the Partner Consent Portal, waiting for a staff check
       </p>
 
       {isLoading && <div className="loading">Loading…</div>}

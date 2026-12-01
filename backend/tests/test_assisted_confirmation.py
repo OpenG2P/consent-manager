@@ -1,6 +1,6 @@
 # ruff: noqa: F401, F811  (fixtures imported from other test modules are test parameters)
 """Consent scenario 0, assisted confirmation: after the subject's national-ID
-login, the partner portal shows the consent's terms and one "I agree" makes
+login, the Partner Consent Portal shows the consent's terms and one "I agree" makes
 the consent active at once. The signed form is uploaded first (required) and
 kept with the consent, but no Consent Approver checks it. Off unless
 the install enables it and the partner's policy (department: every scope

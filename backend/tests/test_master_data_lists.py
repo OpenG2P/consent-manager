@@ -1,4 +1,4 @@
-"""Purposes and subject ID types from Master Data code lists (partner portal).
+"""Purposes and subject ID types from Master Data code lists (Partner Consent Portal).
 
 Master Data's staff API is replaced by a fake behind an httpx transport, with
 a fake Keycloak token endpoint. A loaded list is offered in the request

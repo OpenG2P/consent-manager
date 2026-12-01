@@ -20,10 +20,10 @@ global:
   consentManagerPartnerHostname: 'consent-manager-partner.{{ tpl .Values.global.baseDomain $ }}'
   # beneficiary self-service (/my/*, origination) — scaffolded, disabled:
   consentManagerBeneHostname: 'consent-manager-bene.{{ tpl .Values.global.baseDomain $ }}'
-  # partner portal SPA (assisted consent collection) — used only when
+  # Partner Consent Portal SPA (assisted consent collection) — used only when
   # partnerPortal.enabled. Also the redirect/web origin of its Keycloak client.
   consentPartnerPortalHostname: 'consent-partner-portal.{{ tpl .Values.global.baseDomain $ }}'
-  # Keycloak realm of partner users (partner portal). Used only when
+  # Keycloak realm of partner users (Partner Consent Portal). Used only when
   # partnerPortal.enabled; the partner-keycloak-init block creates it.
   consentPartnerRealm: partner
 
@@ -105,7 +105,7 @@ global:
   # in the settings and API) between Consent Managers. Leave everything empty for a
   # standalone install: nothing is rendered and CM behaves exactly as before.
   # `role` picks working defaults: exchange (issues tokens to the composite;
-  # with the partner portal, national-ID login on, Farmer ID required, consent
+  # with the Partner Consent Portal, national-ID login on, Farmer ID required, consent
   # templates from the in-namespace Composite) or department (trusts the
   # exchange CM at exchangeDomain). Empty fields below take those defaults.
   # Without a role, the fields act as set. `enabled` is the older Rancher switch.
@@ -127,7 +127,7 @@ global:
     receiptPresenters: []
     # Token lifetime (capped by the consent's expiry).
     receiptTtlSeconds: 300
-    # Exchange role: consents made through the partner portal or the lifecycle
+    # Exchange role: consents made through the Partner Consent Portal or the lifecycle
     # API are made from a consent template offered to the partner (purpose,
     # scopes per registry, limits), read from this template source: the URL
     # of its template collection (GET <url>?partner=<id>, GET <url>/<code>
@@ -231,7 +231,7 @@ keycloak-init:
             # pattern. This avoids referencing a PM Keycloak client from CM's
             # keycloak-init (a missing client would fail this init job).
 
-# Partner realm for the partner portal — a second keycloak-init run, installed
+# Partner realm for the Partner Consent Portal — a second keycloak-init run, installed
 # only when partnerPortal.enabled (Chart.yaml condition). Set `enabled: false`
 # here to skip it while the portal is on (realm managed by hand).
 #
@@ -256,7 +256,7 @@ partner-keycloak-init:
   realms:
     # Must equal global.consentPartnerRealm.
     partner:
-      # The OpenG2P login page labelled "Partner Portal" (theme in the
+      # The OpenG2P login page labelled "Partner Consent Portal" (theme in the
       # keycloak-themes image, as staff-portal / agent-portal for the staff and
       # agent realms). An image without it falls back to Keycloak's own page.
       themes:
@@ -273,10 +273,10 @@ partner-keycloak-init:
             length: {max: 255}
           multivalued: false
       clients:
-        # PUBLIC browser client for the partner portal SPA (standard flow; the
+        # PUBLIC browser client for the Partner Consent Portal SPA (standard flow; the
         # SPA uses PKCE). Redirects back to the portal host only.
         - clientId: consent-partner-portal
-          name: OpenG2P Consent Partner Portal
+          name: OpenG2P Partner Consent Portal
           publicClient: true
           standardFlowEnabled: true
           redirectUris:
@@ -398,20 +398,20 @@ iamRegister:
     limits:
       memory: 128Mi
 
-# ── Partner portal (OFF by default) ─────────────────────────────────────────
+# ── Partner Consent Portal (OFF by default) ─────────────────────────────────
 # SPA for partner users (e.g. bank staff) to collect assisted consent: create a
 # consent request, upload the signed form, submit it for staff verification.
 # Logs in against the Keycloak `partner` realm (see partner-keycloak-init). Off
 # for a standalone install: nothing below is rendered and CM behaves as before.
 # When ON it also:
-#   - sets the staff api's partner-realm token settings (partner portal API
+#   - sets the staff api's partner-realm token settings (Partner Consent Portal API
 #     /consent/v1/partner-portal is served by the STAFF api deployment), and
 #   - turns on evidence storage (see `evidence` below).
 partnerPortal:
   enabled: false
   nameOverride: partner-portal
   hostname: '{{ tpl .Values.global.consentPartnerPortalHostname $ }}'
-  # Base URL the SPA calls the partner portal API at. Empty (default) = same
+  # Base URL the SPA calls the Partner Consent Portal API at. Empty (default) = same
   # origin: the portal's VirtualService routes /consent/v1/partner-portal/ on
   # the portal host to the staff api (no CORS needed). Set a full URL only if
   # that host allows the portal origin (CORS).
@@ -443,7 +443,7 @@ partnerPortal:
   # until its subject has authenticated (the signed form is still required).
   # Needs eSignet (and, for testing, the mock identity system) in the namespace.
   # Assisted confirmation (consent scenario 0): instead of a Consent Approver,
-  # after the subject's national-ID login one "I agree" in the partner portal
+  # after the subject's national-ID login one "I agree" in the Partner Consent Portal
   # makes the consent active at once. The signed form is still uploaded
   # (required) and kept with the consent, but nobody checks it. The weakest
   # proof. No switch here: the partner's policy decides
@@ -574,8 +574,8 @@ evidence:
     secretKeyKey: root-password
   maxBytes: 10485760
 
-# ── Master Data code lists (partner portal) ─────────────────────────────────
-# Purposes and subject ID types offered in the partner portal's request form
+# ── Master Data code lists (Partner Consent Portal) ─────────────────────────
+# Purposes and subject ID types offered in the Partner Consent Portal's request form
 # (POST {url}/catalogue/get_list_values, with a client-credentials token of
 # global.consentManagerAuthClientId — the service account, not the user's
 # token; its secret is the keycloak-init Secret of the same name). A loaded list

@@ -5,7 +5,7 @@
 {{- $secret := tpl $sa.keySecretName . -}}
 {{- /*
   The CM's OIDC client in eSignet, for the subject's national-ID login in the
-  partner portal (same design as the registry's registrant-auth bootstrap):
+  Partner Consent Portal (same design as the registry's registrant-auth bootstrap):
 
     1. the client's RSA key: restored from Secret <keySecretName>, or generated
        once and stored there (a Secret outlives a reinstall; the key is never
@@ -160,7 +160,7 @@ spec:
               INSERT INTO esignet.client_detail
                 (id, name, rp_id, logo_uri, redirect_uris, claims, acr_values, public_key,
                  grant_types, auth_methods, status, cr_dtimes)
-              VALUES ('$CLIENT_ID', 'Consent Manager partner portal', 'openg2p', '$ESIGNET_BASE/logo.png',
+              VALUES ('$CLIENT_ID', 'Partner Consent Portal', 'openg2p', '$ESIGNET_BASE/logo.png',
                       '["$REDIRECT_URI"]', '$CLAIMS', '["$ACR_VALUES"]', '$JWK',
                       '["authorization_code"]', '["private_key_jwt"]', 'ACTIVE', now())
               ON CONFLICT (id) DO UPDATE

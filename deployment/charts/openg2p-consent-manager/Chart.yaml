@@ -21,7 +21,7 @@ dependencies:
     version: 0.0.0-develop.61
     repository: https://openg2p.github.io/openg2p-helm
     condition: keycloak-init.enabled
-  # Partner realm + partner portal client (only with the partner portal).
+  # Partner realm + Partner Consent Portal client (only with the Partner Consent Portal).
   # `partner-keycloak-init.enabled` is unset by default, so partnerPortal.enabled
   # decides; set it false to skip the realm provisioning.
   - name: keycloak-init

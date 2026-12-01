@@ -1,6 +1,6 @@
 """Subject authentication with national ID (consent scenario 1, phase 2).
 
-A partner user starts the subject's login from the partner portal; the subject
+A partner user starts the subject's login from the Partner Consent Portal; the subject
 authenticates at an OIDC provider such as eSignet (OTP, biometrics) in a popup;
 the provider redirects to the CM's callback, which exchanges the code and checks
 the result before recording it. Same design as the registry's beneficiary

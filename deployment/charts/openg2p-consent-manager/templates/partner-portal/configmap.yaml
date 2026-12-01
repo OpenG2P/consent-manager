@@ -8,7 +8,7 @@ metadata:
   name: {{ include "common.names.fullname" . }}-config
   labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" $) | nindent 4 }}
 data:
-  # Runtime config read by the partner portal SPA at boot. Mounted into nginx
+  # Runtime config read by the Partner Consent Portal SPA at boot. Mounted into nginx
   # at /usr/share/nginx/html/config.json. apiBaseUrl empty = same origin: the
   # portal VirtualService routes /consent/v1/partner-portal/ to the staff api.
   config.json: |

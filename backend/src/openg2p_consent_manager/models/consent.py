@@ -68,7 +68,7 @@ class ConsentRequest(BaseORMModelWithId):
     # Other identifiers of the subject: [{"type": "FARMER_ID", "value": "FR-0007"}].
     subject_identifiers: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
 
-    # ── Partner portal (consent scenario 1); NULL for other requests ──
+    # ── Partner Consent Portal (consent scenario 1); NULL for other requests ──
     method: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     # The consent template the request was made from (its code, e.g.
     # loan-profile@1), a label. Exchange role: the request is made FROM the

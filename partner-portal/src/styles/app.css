@@ -306,7 +306,7 @@ fieldset.checks-field legend {
   border-color: var(--color-danger);
 }
 
-/* ── Partner portal additions ────────────────────────────────────────── */
+/* ── Partner Consent Portal additions ────────────────────────────────────────── */
 .badge-pending_verification {
   background: rgba(42, 71, 122, 0.12);
   color: var(--color-blue);

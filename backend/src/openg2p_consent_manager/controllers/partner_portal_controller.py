@@ -51,7 +51,7 @@ _logger = logging.getLogger(_config.logging_default_logger_name)
 
 
 class PartnerPortalController(BaseController):
-    """Partner portal API (consent scenarios 1 and 0) — partner users from the
+    """Partner Consent Portal API (consent scenarios 1 and 0) — partner users from the
     Keycloak ``partner`` realm. Every call is scoped to the token's
     ``partner_id``; another partner's request or consent is 404. Disabled (404)
     while the partner realm is not configured."""
@@ -64,7 +64,7 @@ class PartnerPortalController(BaseController):
         self.records = ConsentRecordService.get_component()
         self.master_data = MasterDataClient.get_component()
         self.router.prefix += "/consent/v1/partner-portal"
-        self.router.tags += ["Partner portal"]
+        self.router.tags += ["Partner Consent Portal"]
 
         def route(path, endpoint, method, model=None, status_code=200):
             self.router.add_api_route(
@@ -419,7 +419,7 @@ def _callback_page(ok: bool, message: str, status_code: int = 200) -> HTMLRespon
         "<body style='font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1rem'>"
         f"<h1 style='color:{color};font-size:1.4rem'>{title}</h1>"
         f"<p>{html.escape(message)}</p>"
-        "<p style='color:#666'>Return to the partner portal.</p>"
+        "<p style='color:#666'>Return to the Partner Consent Portal.</p>"
         f"{close}</body></html>"
     )
     return HTMLResponse(content=body, status_code=status_code)

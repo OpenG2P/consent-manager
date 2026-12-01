@@ -2,7 +2,7 @@
 #
 # setup-partner-realm.sh
 # ----------------------
-# Creates partner portal users (--user) in Keycloak. The chart's keycloak-init already
+# Creates Partner Consent Portal users (--user) in Keycloak. The chart's keycloak-init already
 # sets up the "partner" realm when the CM is installed with partnerPortal.enabled: the
 # "consent-partner-portal" client, its client roles PARTNER_OPERATOR and PARTNER_ADMIN,
 # the user-profile attribute partner_id and the mapper putting it into tokens. Steps 1-3
@@ -120,7 +120,7 @@ for role in PARTNER_OPERATOR PARTNER_ADMIN; do
   if kc get "clients/$CID/roles/$role" -r "$REALM" --fields name >/dev/null 2>&1; then
     echo "  $role exists"
   else
-    change create "clients/$CID/roles" -r "$REALM" -s "name=$role" -s "description=Consent Manager partner portal: $role"
+    change create "clients/$CID/roles" -r "$REALM" -s "name=$role" -s "description=Partner Consent Portal: $role"
   fi
 done
 

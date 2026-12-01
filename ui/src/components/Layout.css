@@ -1,6 +1,6 @@
 /* The OpenG2P shell, as in the Master Data UI: black left pane (full logo,
    product name, menu with icons, user), content on the right. Same as the
-   partner portal. */
+   Partner Consent Portal. */
 .shell {
   --sidebar-width: 280px;
   display: flex;

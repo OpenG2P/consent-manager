@@ -1,5 +1,5 @@
 # =============================================================================
-# OpenG2P Consent Partner Portal — Multi-stage Docker Build
+# OpenG2P Partner Consent Portal — Multi-stage Docker Build
 # =============================================================================
 # Build:
 #   docker build -t openg2p-consent-partner-portal:latest \
@@ -41,7 +41,7 @@ ARG GIT_COMMIT=dev
 ARG BUILD_TIME=dev
 
 LABEL org.opencontainers.image.source="https://github.com/openg2p/consent-manager"
-LABEL org.opencontainers.image.title="OpenG2P Consent Partner Portal"
+LABEL org.opencontainers.image.title="OpenG2P Partner Consent Portal"
 LABEL org.opencontainers.image.revision="${GIT_COMMIT}"
 LABEL org.opencontainers.image.created="${BUILD_TIME}"
 

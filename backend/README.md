@@ -64,7 +64,7 @@ the Consent Manager keeps none.
 Originated consents (`/consent-requests`) may carry `grants` too, and the
 subject approves each controller's scopes. In the exchange role
 (`receipt_issuer` and `receipt_presenters` set), a consent request (lifecycle
-or partner portal) must name a consent `template` offered to the partner by the
+or Partner Consent Portal) must name a consent `template` offered to the partner by the
 template source (`CONSENT_MANAGER_CONSENT_TEMPLATE_SOURCE_URL`, the URL of its
 template collection: `GET <url>?partner=<audience>`, `GET
 <url>/<code>?partner=<audience>`; not offered → `422 template_not_offered`;

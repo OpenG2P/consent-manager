@@ -3,7 +3,7 @@ import { BadgeCheck, ExternalLink, FileSearch, Handshake, LogOut } from "lucide-
 import { currentUser, getConfig, isAdmin, isApprover, isDevMode, logout } from "../auth";
 import "./Layout.css";
 
-// The OpenG2P shell, as in the Master Data UI and the partner portal: a black
+// The OpenG2P shell, as in the Master Data UI and the Partner Consent Portal: a black
 // left pane with the full logo and the product name, the menu with icons, and
 // the user at the bottom.
 const navClass = ({ isActive }: { isActive: boolean }) => `nav-item${isActive ? " active" : ""}`;

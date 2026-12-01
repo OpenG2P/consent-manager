@@ -149,7 +149,7 @@ def by_controller(grants, key="data_scopes"):
     return {g["data_controller"]: g[key] for g in grants}
 
 
-# ── partner portal ───────────────────────────────────────────────────────────
+# ── Partner Consent Portal ───────────────────────────────────────────────────
 
 
 def test_access_lists_offered_templates(exchange, as_partner, pm, new_partner):

@@ -182,7 +182,7 @@ def staff_username(identity: CallerIdentity) -> str:
     return (identity.raw_claims or {}).get("preferred_username") or identity.subject or "unknown"
 
 
-# ── Partner realm (partner portal users) ─────────────────────────────────────
+# ── Partner realm (Partner Consent Portal users) ─────────────────────────────
 # Partner users log in to a separate Keycloak realm. Their tokens are verified
 # with the partner_auth_* settings, never with the staff realm's.
 
@@ -254,7 +254,7 @@ async def current_partner_user(
     authorization: Optional[str] = Header(default=None, alias="Authorization"),
 ) -> PartnerUser:
     """Require a valid partner-realm bearer token with a ``partner_id`` claim and
-    a partner role. The partner portal API is disabled (404) while the partner
+    a partner role. The Partner Consent Portal API is disabled (404) while the partner
     realm issuer is not configured."""
     if not _config.partner_auth_issuer:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")

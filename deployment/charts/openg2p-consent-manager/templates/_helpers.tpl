@@ -78,7 +78,7 @@ trial.openg2p.org. Root context.
 {{- end -}}
 
 {{/*
-Partner portal env for the STAFF api (it serves /consent/v1/partner-portal):
+Partner Consent Portal env for the STAFF api (it serves /consent/v1/partner-portal):
 the partner realm's issuer + JWKS (partnerPortal.enabled) and evidence storage
 (evidence.enabled or partnerPortal.enabled). Empty otherwise, so a standalone
 install's manifests are unchanged. Call with the root context.
@@ -146,8 +146,8 @@ install's manifests are unchanged. Call with the root context.
 {{- end -}}
 
 {{/*
-Master Data code lists (partner portal purposes and subject ID types) for the
-STAFF api, which serves the partner portal API. Root context.
+Master Data code lists (Partner Consent Portal purposes and subject ID types) for the
+STAFF api, which serves the Partner Consent Portal API. Root context.
 */}}
 {{- define "consentManager.masterDataEnv" -}}
 {{- $m := .Values.masterData | default dict -}}
@@ -175,7 +175,7 @@ STAFF api, which serves the partner portal API. Root context.
 {{- end -}}
 
 {{/*
-true when the staff api mounts the subject-auth client key (partner portal +
+true when the staff api mounts the subject-auth client key (Partner Consent Portal +
 national-ID login on; always on for the exchange role). Root context.
 */}}
 {{- define "consentManager.subjectAuthOn" -}}
