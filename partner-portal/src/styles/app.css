@@ -456,3 +456,13 @@ dl.facts dd {
   font-family: var(--font-body);
   font-size: 14px;
 }
+
+/* Required fields: a red star after the label, explained at the top of the form. */
+.req {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+.req-legend {
+  margin: 0 0 12px;
+  font-size: 0.85em;
+}

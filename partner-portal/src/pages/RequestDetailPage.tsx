@@ -5,6 +5,7 @@ import { api, ApiError } from "../api/client";
 import { useRequestSettings, useSubjectAuthConfig } from "../api/hooks";
 import type { ConfirmationTerms, ConsentRequest, Evidence, SubjectAuth } from "../api/types";
 import { ErrorNotice, StatusBadge } from "../components/Status";
+import { Req } from "../components/FormControls";
 import {
   formatBytes,
   formatDate,
@@ -434,9 +435,13 @@ function ConfirmCard({
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
+              aria-required="true"
               style={{ marginTop: 4 }}
             />
-            <span>{terms.statement}</span>
+            <span>
+              {terms.statement}
+              <Req />
+            </span>
           </label>
           {!hasSignedForm && (
             <p className="muted">Upload the consent form the person signed (above) before you record the agreement.</p>
@@ -595,20 +600,27 @@ function EvidenceCard({
         <div className="confirm">
           <div className="grid-2">
             <div className="field" style={{ marginBottom: 8 }}>
-              <label htmlFor="evidence-file">Upload a document</label>
+              <label htmlFor="evidence-file">
+                Upload a document
+                <Req />
+              </label>
               <input
                 id="evidence-file"
                 ref={fileRef}
                 className="file-input"
                 type="file"
+                aria-required="true"
                 accept={ACCEPT}
                 onChange={(e) => pick(e.target.files?.[0] ?? null)}
               />
               <div className="hint">PDF, JPEG or PNG, up to {formatBytes(MAX_BYTES)}.</div>
             </div>
             <div className="field" style={{ marginBottom: 8 }}>
-              <label htmlFor="evidence-kind">Kind</label>
-              <select id="evidence-kind" value={kind} onChange={(e) => setKind(e.target.value)}>
+              <label htmlFor="evidence-kind">
+                Kind
+                <Req />
+              </label>
+              <select id="evidence-kind" aria-required="true" value={kind} onChange={(e) => setKind(e.target.value)}>
                 <option value="signed_form">{KIND_LABEL.signed_form}</option>
                 <option value="other">{KIND_LABEL.other}</option>
               </select>

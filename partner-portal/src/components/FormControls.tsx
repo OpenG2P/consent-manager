@@ -3,6 +3,25 @@
 // scope the partner may not ask for) stay visible, flagged.
 import { useId } from "react";
 
+// The mark of a required field (the usual red star). Screen readers get
+// aria-required on the control instead.
+export function Req() {
+  return (
+    <span className="req" aria-hidden="true">
+      {" "}*
+    </span>
+  );
+}
+
+// The note that explains the star, at the top of a form.
+export function ReqLegend() {
+  return (
+    <p className="muted req-legend">
+      <span className="req" aria-hidden="true">*</span> Required
+    </p>
+  );
+}
+
 export function CheckboxGroup({
   label,
   options,
@@ -11,6 +30,7 @@ export function CheckboxGroup({
   hint,
   error,
   flag = "not allowed — untick",
+  required = false,
 }: {
   label: string;
   options: string[];
@@ -19,6 +39,7 @@ export function CheckboxGroup({
   hint?: React.ReactNode;
   error?: string | null;
   flag?: string;
+  required?: boolean;
 }) {
   const hintId = useId();
   const unknown = value.filter((v) => !options.includes(v));
@@ -27,7 +48,10 @@ export function CheckboxGroup({
 
   return (
     <fieldset className="field checks-field" aria-describedby={hintId}>
-      <legend>{label}</legend>
+      <legend>
+        {label}
+        {required && <Req />}
+      </legend>
       <div className="checks">
         {[...options, ...unknown].map((opt) => {
           const bad = unknown.includes(opt);
@@ -58,6 +82,7 @@ export function CodeSelect({
   labels = {},
   placeholder,
   choose = false,
+  required = false,
 }: {
   id: string;
   value: string;
@@ -66,6 +91,7 @@ export function CodeSelect({
   labels?: Record<string, string>;
   placeholder?: string;
   choose?: boolean;
+  required?: boolean;
 }) {
   if (options === null)
     return (
@@ -73,6 +99,7 @@ export function CodeSelect({
         id={id}
         type="text"
         autoComplete="off"
+        aria-required={required || undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
@@ -80,7 +107,7 @@ export function CodeSelect({
     );
   const all = value && !options.includes(value) ? [...options, value] : options;
   return (
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+    <select id={id} aria-required={required || undefined} value={value} onChange={(e) => onChange(e.target.value)}>
       {choose && <option value="">Choose…</option>}
       {all.map((c) => (
         <option key={c} value={c}>

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import { useAccess, useRequestSettings } from "../api/hooks";
 import type { ConsentRequestCreate, ScopePolicy } from "../api/types";
-import { CheckboxGroup, CodeSelect, codeLabels } from "../components/FormControls";
+import { CheckboxGroup, CodeSelect, codeLabels, Req, ReqLegend } from "../components/FormControls";
 import { SubjectFields, otherRequiredIds, subjectIdTypes } from "../components/SubjectFields";
 import { ErrorNotice } from "../components/Status";
 import TemplateRequestForm from "../components/TemplateRequestForm";
@@ -164,6 +164,7 @@ function ScopeRequestForm() {
 
       {access.data && list.length > 0 && (
         <form onSubmit={onSubmit}>
+          <ReqLegend />
           <div className="card">
             <h3 className="card-title">Subject</h3>
             <SubjectFields
@@ -183,9 +184,13 @@ function ScopeRequestForm() {
             <h3 className="card-title">Purpose and data</h3>
             <div className="grid-2">
               <div className="field">
-                <label htmlFor="purpose">Purpose</label>
+                <label htmlFor="purpose">
+                  Purpose
+                  <Req />
+                </label>
                 <CodeSelect
                   id="purpose"
+                  required
                   value={purpose}
                   onChange={setPurpose}
                   options={purposeOptions}
@@ -207,6 +212,12 @@ function ScopeRequestForm() {
               </div>
             </div>
 
+            {list.length > 1 && (
+              <div className="hint">
+                Data from at least one registry
+                <Req />
+              </div>
+            )}
             {[...list.map((b) => b.data_controller), ...unbound].map((c) => {
               const b = byController[c];
               const value = scopes[c] ?? [];
@@ -236,6 +247,7 @@ function ScopeRequestForm() {
                   {b ? (
                     <CheckboxGroup
                       label="Data to request"
+                      required={list.length === 1}
                       options={b.allowed_data_scopes}
                       value={value}
                       onChange={(next) => setScopes({ ...scopes, [c]: next })}

@@ -5,7 +5,7 @@ import { api, ApiError } from "../api/client";
 import { useAccess, useRequestSettings } from "../api/hooks";
 import type { ConsentRequestCreate, ConsentTemplate } from "../api/types";
 import { dayEnd, dayStart, today } from "../format";
-import { codeLabels } from "./FormControls";
+import { codeLabels, Req, ReqLegend } from "./FormControls";
 import { SubjectFields, otherRequiredIds, subjectIdTypes } from "./SubjectFields";
 import { ErrorNotice } from "./Status";
 import { TemplateFacts } from "./TemplateFacts";
@@ -149,12 +149,16 @@ export default function TemplateRequestForm() {
 
       {access.data && templates.length > 0 && (
         <form onSubmit={onSubmit}>
+          <ReqLegend />
           <div className="card">
             <h3 className="card-title">Consent template</h3>
             <div className="grid-2">
               <div className="field">
-                <label htmlFor="template">Consent template</label>
-                <select id="template" value={template ? code : ""} onChange={(e) => setCode(e.target.value)}>
+                <label htmlFor="template">
+                  Consent template
+                  <Req />
+                </label>
+                <select id="template" aria-required="true" value={template ? code : ""} onChange={(e) => setCode(e.target.value)}>
                   <option value="">Choose…</option>
                   {templates.map((t) => (
                     <option key={t.code} value={t.code}>

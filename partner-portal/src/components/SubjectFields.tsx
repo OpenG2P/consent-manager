@@ -1,5 +1,5 @@
 import type { SubjectAuthConfig } from "../api/types";
-import { CodeSelect } from "./FormControls";
+import { CodeSelect, Req } from "./FormControls";
 
 // The subject ID types a request may use. With the national-ID login on, the
 // subject is the person who logs in, so only the types the login accepts (the
@@ -46,15 +46,29 @@ export function SubjectFields({
       <div className="grid-2">
         {!fixed && (
           <div className="field">
-            <label htmlFor="id-type">ID type</label>
-            <CodeSelect id="id-type" value={idType} onChange={onIdType} options={idTypeOptions} labels={idTypeLabels} />
+            <label htmlFor="id-type">
+              ID type
+              <Req />
+            </label>
+            <CodeSelect
+              id="id-type"
+              value={idType}
+              onChange={onIdType}
+              options={idTypeOptions}
+              labels={idTypeLabels}
+              required
+            />
           </div>
         )}
         <div className="field">
-          <label htmlFor="id-value">{fixed ? label(idType) : "ID number"}</label>
+          <label htmlFor="id-value">
+            {fixed ? label(idType) : "ID number"}
+            <Req />
+          </label>
           <input
             id="id-value"
             type="text"
+            aria-required="true"
             autoComplete="off"
             value={idValue}
             onChange={(e) => onIdValue(e.target.value)}
@@ -66,16 +80,20 @@ export function SubjectFields({
       {requiredIds.map((t) => (
         <div className="grid-2" key={t}>
           <div className="field">
-            <label htmlFor={`id-${t}`}>{label(t)}</label>
+            <label htmlFor={`id-${t}`}>
+              {label(t)}
+              <Req />
+            </label>
             <input
               id={`id-${t}`}
               type="text"
+              aria-required="true"
               autoComplete="off"
               value={extraIds[t] ?? ""}
               onChange={(e) => onExtraIds({ ...extraIds, [t]: e.target.value })}
               placeholder={`The subject's ${label(t)}`}
             />
-            <div className="hint">Required. Consent Manager staff check it in the registry before approving.</div>
+            <div className="hint">Consent Manager staff check it in the registry before approving.</div>
           </div>
         </div>
       ))}
