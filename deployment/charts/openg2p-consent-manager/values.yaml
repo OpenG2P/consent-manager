@@ -17,7 +17,7 @@ global:
   consentManagerHostname: 'consent-manager.{{ tpl .Values.global.baseDomain $ }}'
   # partner api; only its JWKS (and optionally the token status) is routed here
   # — see partnerApi.publicPaths:
-  consentManagerPartnerHostname: 'consent-manager-partner.{{ tpl .Values.global.baseDomain $ }}'
+  consentManagerPartnerHostname: 'consent-manager-partner-api.{{ tpl .Values.global.baseDomain $ }}'
   # beneficiary self-service (/my/*, origination) — scaffolded, disabled:
   consentManagerBeneHostname: 'consent-manager-bene.{{ tpl .Values.global.baseDomain $ }}'
   # Partner Consent Portal SPA (assisted consent collection) — used only when

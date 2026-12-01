@@ -261,7 +261,7 @@ questions:
   group: Exchange
   show_if: global.agriStackExchange.role=department
 - variable: global.agriStackExchange.trustedIssuer.jwksUrl
-  description: "The Exchange CM's JWKS URL. Empty = https://consent-manager-partner.<exchange domain>/api/consent-manager-partner/.well-known/jwks.json."
+  description: "The Exchange CM's JWKS URL. Empty = https://consent-manager-partner-api.<exchange domain>/api/consent-manager-partner/.well-known/jwks.json."
   type: string
   default: ""
   label: Trusted Issuer JWKS URL

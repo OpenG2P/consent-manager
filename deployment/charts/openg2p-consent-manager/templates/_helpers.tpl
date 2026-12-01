@@ -50,7 +50,7 @@ trial.openg2p.org. Root context.
 {{- $t := $x.trustedIssuer | default dict -}}
 {{- if eq $role "department" }}
 {{- $domain := $x.exchangeDomain | default (printf "agrix.%s" (splitn "." 2 (include "consentManager.ownDomain" .))._1) -}}
-{{- $jwks := $t.jwksUrl | default (printf "https://consent-manager-partner.%s/api/consent-manager-partner/.well-known/jwks.json" $domain) -}}
+{{- $jwks := $t.jwksUrl | default (printf "https://consent-manager-partner-api.%s/api/consent-manager-partner/.well-known/jwks.json" $domain) -}}
 {{- $issuers = append $issuers (dict "issuer" ($t.issuer | default $x.defaultIssuer) "jwks_url" $jwks "presenter" ($t.presenter | default $x.defaultPresenter)) -}}
 {{- else if $t.issuer }}
 {{- $issuers = append $issuers (dict "issuer" $t.issuer "jwks_url" $t.jwksUrl "presenter" ($t.presenter | default "")) -}}
