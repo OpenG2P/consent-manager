@@ -12,7 +12,7 @@ database, optionally provisions its Keycloak client and admin role, and runs a p
 consent-expiry job.
 
 **Partner Consent Portal (optional, off by default).** Turn on `partnerPortal.enabled` to deploy the partner
-portal at `consent-partner-portal.<domain>`: partner users (e.g. bank staff) create consent requests,
+portal at `partner-consent-portal.<domain>`: partner users (e.g. bank staff) create consent requests,
 upload the signed consent form and submit it for verification by CM staff. It also creates the Keycloak
 realm `partner` with the public client `consent-partner-portal`, and stores uploaded forms in the
 commons Garage (bucket `consent-evidence`). keycloak-init cannot do the rest, so once after install:

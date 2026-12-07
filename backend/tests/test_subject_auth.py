@@ -30,7 +30,7 @@ from test_assisted_consent import (  # noqa: F401  (fixtures)
 
 ESIGNET = "https://esignet.test"
 CLIENT_ID = "cm-consent-partner"
-REDIRECT = "https://consent-partner-portal.test/consent/v1/partner-portal/subject-auth/callback"
+REDIRECT = "https://partner-consent-portal.test/consent/v1/partner-portal/subject-auth/callback"
 SUBJECT = "123456789012"  # the request's FAYDA_FAN in create()
 
 

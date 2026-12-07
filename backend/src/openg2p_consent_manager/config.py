@@ -266,7 +266,7 @@ class Settings(BaseSettings):
     subject_auth_key_kid: str = ""  # empty → the client ID (as registered)
     # Where the provider sends the browser back: the Partner Consent Portal's host routes
     # /consent/v1/partner-portal/ to this API, e.g.
-    # https://consent-partner-portal.<domain>/consent/v1/partner-portal/subject-auth/callback
+    # https://partner-consent-portal.<domain>/consent/v1/partner-portal/subject-auth/callback
     subject_auth_redirect_uri: str = ""
     subject_auth_scope: str = "openid profile"
     subject_auth_acr_values: str = "mosip:idp:acr:generated-code"

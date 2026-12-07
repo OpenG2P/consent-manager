@@ -22,7 +22,7 @@ global:
   consentManagerBeneHostname: 'consent-manager-bene.{{ tpl .Values.global.baseDomain $ }}'
   # Partner Consent Portal SPA (assisted consent collection) — used only when
   # partnerPortal.enabled. Also the redirect/web origin of its Keycloak client.
-  consentPartnerPortalHostname: 'consent-partner-portal.{{ tpl .Values.global.baseDomain $ }}'
+  consentPartnerPortalHostname: 'partner-consent-portal.{{ tpl .Values.global.baseDomain $ }}'
   # Keycloak realm of partner users (Partner Consent Portal). Used only when
   # partnerPortal.enabled; the partner-keycloak-init block creates it.
   consentPartnerRealm: partner
