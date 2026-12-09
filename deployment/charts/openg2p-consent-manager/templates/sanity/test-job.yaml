@@ -34,14 +34,8 @@ spec:
               value: {{ tpl $s.baseUrl $ | quote }}
             - name: SANITY_PARTNER_BASE_URL
               value: {{ tpl $s.partnerBaseUrl $ | quote }}
-            # NOTE: SANITY_VERIFY_TLS and SANITY_CONTROLLER_ID are NOT set here —
-            # they come from the
-            # consentManagerSanity.pmSeedEnv include below (which pm-seed shares).
-            # Emitting it in both places produced duplicate env keys, which
-            # server-side apply rejects: "duplicate entries for key
-            # [name=\"SANITY_VERIFY_TLS\"]", failing the whole release.
-            - name: SANITY_RUN_E2E
-              value: {{ $s.runE2e | quote }}
+            - name: SANITY_VERIFY_TLS
+              value: {{ $s.verifyTls | quote }}
             # When false, the Job exits 0 even if tests fail, so a sanity failure
             # never fails the install/upgrade. Read the pod logs for results.
             - name: SANITY_FAIL_ON_ERROR
@@ -50,19 +44,4 @@ spec:
               value: {{ $s.readinessTimeout | quote }}
             - name: SANITY_AUTH_ENABLED
               value: {{ .Values.global.consentManagerAuthEnabled | quote }}
-            # Client-credentials fallback for the PM seed when the PM admin
-            # client secret is not available.
-            - name: SANITY_TOKEN_URL
-              value: "{{ tpl .Values.global.keycloakIssuerUrl $ }}/protocol/openid-connect/token"
-            - name: SANITY_CLIENT_ID
-              value: {{ tpl .Values.global.consentManagerAuthClientId $ | quote }}
-            - name: SANITY_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ tpl .Values.global.consentManagerAuthClientId $ }}
-                  key: client_secret
-                  optional: true
-            # Partner Management seed env — the e2e's idempotent safety-net check
-            # (the dedicated pm-seed Job already seeds before this runs).
-            {{- include "consentManagerSanity.pmSeedEnv" . | nindent 12 }}
 {{- end }}

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Run the Consent Manager sanity suite in-cluster (post-install/post-upgrade
-# hook, or on demand).
+# hook, or on demand): smoke + contract checks. They create no data. End-to-end
+# consent flows are tested by the separate automation suite, not at install.
 #
-#   SANITY_RUN_E2E=false (default) -> smoke + contract only (creates NO data).
-#                       true       -> also the data-creating /validate round-trip.
 #   SANITY_FAIL_ON_ERROR=false (default) -> always exit 0, so a failing run never
 #                       fails the install/upgrade; read the logs for results.
 #                       true       -> propagate pytest's exit code (CD gating).
@@ -33,13 +32,8 @@ while time.time() < deadline:
 print(f"[sanity] not ready after wait ({url}); running anyway")
 PY
 
-if [ "${SANITY_RUN_E2E}" = "true" ]; then
-  echo "[sanity] running FULL suite (smoke + contract + e2e)"
-  pytest "$@"
-else
-  echo "[sanity] running smoke + contract only (SANITY_RUN_E2E=false)"
-  pytest -m "smoke or contract" "$@"
-fi
+echo "[sanity] running smoke + contract checks"
+pytest "$@"
 rc=$?
 
 if [ "${SANITY_FAIL_ON_ERROR}" = "true" ]; then

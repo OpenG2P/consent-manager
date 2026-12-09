@@ -49,16 +49,6 @@ global:
   # partner's audience maps to its PM partner: bank-a -> PARTNER_BANK_A.
   # Empty => nothing can be fetched and verification fails closed (deny).
   partnerManagementApiUrl: http://commons-services-pm-partner-api
-  # PM's admin (staff-portal) API — used ONLY by the sanity e2e to seed a
-  # persistent test partner. Not used by the running service.
-  partnerManagementAdminApiUrl: http://commons-services-pm-staff-portal-api
-  # Keycloak client the sanity seed authenticates AS to call PM's admin API. It
-  # must hold PM's `partner_manager` role — Partner Management provisions this
-  # client as `<pm-release>-staff-portal` and stores its secret in a K8s Secret
-  # of the SAME name (key `client_secret`). In the commons install that is
-  # `commons-services-staff-portal` (matches the g2p-bridge chart). This replaces
-  # the older approach of granting partner_manager to CM's own service account.
-  pmSeedClientId: commons-services-staff-portal
 
   # Partner policy cache. CM reads each partner's policy from Partner
   # Management and keeps it in a pod-local cache.
@@ -224,12 +214,6 @@ keycloak-init:
           clientRoleMappings:
             consent-manager:
               - CONSENT_MANAGER_ADMIN
-            # NOTE: PM's `partner_manager` role is NO LONGER granted here. The
-            # sanity seed instead authenticates AS PM's own admin client
-            # (global.pmSeedClientId = commons-services-staff-portal), which
-            # already holds partner_manager — see the g2p-bridge pmSeedClientId
-            # pattern. This avoids referencing a PM Keycloak client from CM's
-            # keycloak-init (a missing client would fail this init job).
 
 # Partner realm for the Partner Consent Portal — a second keycloak-init run, installed
 # only when partnerPortal.enabled (Chart.yaml condition). Set `enabled: false`
@@ -869,12 +853,12 @@ consentManagerApi:
 # environment, so keep it on. Disable is a BREAK-GLASS only for when the sanity
 # IMAGE itself can't run (not mirrored / bad build) and is blocking the deploy at
 # the pod level — failOnError can't rescue that, since the container never starts.
-# (Data is created only by the e2e, which is its own opt-in.)
+# End-to-end consent flows are tested by the separate automation suite, not here.
 sanity:
   enabled: true
-  # Infix inserted into the sanity + pm-seed Job names, so they line up with the
-  # component nameOverrides (api/ui/…). Empty → <release>-sanity / <release>-pm-seed
-  # (unchanged). Set e.g. "cm" → <release>-cm-sanity / <release>-cm-pm-seed.
+  # Infix inserted into the sanity Job name, so it lines up with the component
+  # nameOverrides (api/ui/…). Empty → <release>-sanity. Set e.g. "cm" →
+  # <release>-cm-sanity.
   nameOverride: ""
   image:
     # sanity's template renders `repository:tag` directly (no registry field),
@@ -887,22 +871,12 @@ sanity:
   baseUrl: 'http://{{ .Release.Name }}-api'
   partnerBaseUrl: 'http://{{ .Release.Name }}-partner-api'
   verifyTls: false
-  # true (default) → also run the signed /validate round-trip. This deploys a
-  #   pm-seed Job first that ensures a persistent test partner (cm-sanity =
-  #   PM PARTNER_CM_SANITY), its key and a scope policy for controllerId exist
-  #   in Partner Management (via PM's admin API), then the e2e signs against it.
-  #   Needs a Keycloak token + reachable PM at deploy time.
-  # false → smoke + contract only (seeds nothing, creates no data, needs no
-  #   token). Set this for production where you don't want test data created.
-  runE2e: true
   # GATE the deploy on sanity. true (default) → a failing run fails the Job and
   # therefore the install/upgrade. ADVANCED escape hatch: set false for
   # report-only (Job exits 0 on failure, deploy succeeds; read the pod logs).
   # Not exposed in the Rancher form — running sanity gates by design.
   failOnError: true
   readinessTimeout: 180
-  # Data controller of the sanity partner's PM policy (a test-only controller).
-  controllerId: sanity-controller
   resources:
     requests:
       cpu: 50m

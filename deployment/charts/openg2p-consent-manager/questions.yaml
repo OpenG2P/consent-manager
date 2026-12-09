@@ -172,13 +172,6 @@ questions:
   default: true
   label: Run Sanity Tests (gates the deploy)
   group: Sanity
-- variable: sanity.runE2e
-  description: "Run the full end-to-end /validate round-trip too (on by default). It is the ONLY part that creates data — keeps a test partner (PARTNER_CM_SANITY), its key and its policy in Partner Management and needs a Keycloak token at deploy time. Turn OFF for production where you don't want test data; smoke + contract still run and gate."
-  type: boolean
-  default: true
-  label: Run Full E2E (creates a test partner)
-  group: Sanity
-  show_if: sanity.enabled=true
 
 # ------------------------- Partner Management -----------------------
 - variable: global.partnerPolicyCache.ttlSeconds
