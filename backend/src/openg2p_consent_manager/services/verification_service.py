@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from typing import Optional
 
-from openg2p_fastapi_common.service import BaseService
 from openg2p_fastapi_common.crypto import CryptoFactory
+from openg2p_fastapi_common.service import BaseService
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import IntegrityError
 
