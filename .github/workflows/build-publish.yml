@@ -36,7 +36,7 @@ jobs:
            "pins": [
              {"arg": "FASTAPI_COMMON_REF",
               "repo": "https://github.com/openg2p/openg2p-fastapi-common",
-              "ref": "1.3.0"}
+              "ref": "develop"}
            ]},
 
           {"name": "consent-manager-sanity",
