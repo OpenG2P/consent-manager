@@ -210,3 +210,21 @@ beneficiary api's base URL when that extra api is enabled.
 {{ tpl (toYaml $spec) $ | indent 4 }}
 {{- end }}
 {{- end -}}
+
+{{/*
+The partner api's pods: replicas and autoscaling come from .Values.partnerApi,
+not from consentManagerApi (the staff api), so the api that answers consent
+checks scales on its own. Call with (dict "values" <merged values> "api" <the
+extraApis entry> "root" $); changes "values" in place, other apis untouched.
+*/}}
+{{- define "consentManager.partnerApiScaling" -}}
+{{- if eq (toString .api.apiAudience) "partner" -}}
+{{- $p := .root.Values.partnerApi -}}
+{{- $_ := set .values "replicaCount" $p.replicaCount -}}
+{{- $auto := deepCopy $p.autoscaling -}}
+{{- if not $auto.minReplicas -}}
+{{- $_ := set $auto "minReplicas" $p.replicaCount -}}
+{{- end -}}
+{{- $_ := set .values "autoscaling" $auto -}}
+{{- end -}}
+{{- end -}}

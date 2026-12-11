@@ -119,31 +119,54 @@ questions:
   show_if: consentManagerApi.signingKey.mode!=demo
 
 # ----------------------------- Scaling ------------------------------
-- variable: consentManagerApi.autoscaling.enabled
-  description: Autoscale the stateless API pods on CPU/memory. Enable for high consent-verification rates; a single replica is enough otherwise.
-  type: boolean
-  default: false
-  label: Enable Autoscaling
-  group: Scaling
-- variable: consentManagerApi.autoscaling.minReplicas
-  description: Minimum number of API pods
+# The partner API answers every consent check, so it carries the load. Each
+# pod has 1 CPU and 2 workers; add pods for more load.
+- variable: partnerApi.replicaCount
+  description: Pods of the partner API, which answers every consent check (/validate) from the registries and the Composite. Each pod has 1 CPU. Add pods for more load; 2 for production. With autoscaling on, the fewest pods it keeps.
   type: int
   default: 1
-  label: Min Replicas
+  min: 1
+  label: Partner API Replicas
+  group: Scaling
+- variable: partnerApi.autoscaling.enabled
+  description: Add partner API pods when their CPU is busy, from Partner API Replicas up to Partner API Max Replicas, and remove them when it is quiet. Needs metrics-server in the cluster.
+  type: boolean
+  default: false
+  label: Autoscale Partner API?
+  group: Scaling
+- variable: partnerApi.autoscaling.maxReplicas
+  description: The most partner API pods autoscaling may run.
+  type: int
+  default: 4
+  min: 1
+  label: Partner API Max Replicas
+  group: Scaling
+  show_if: partnerApi.autoscaling.enabled=true
+- variable: consentManagerApi.autoscaling.enabled
+  description: Autoscale the staff API pods (console, approvals, Partner Consent Portal) on CPU. A single pod is enough otherwise; consent checks go to the partner API above.
+  type: boolean
+  default: false
+  label: Autoscale Staff API?
+  group: Scaling
+- variable: consentManagerApi.autoscaling.minReplicas
+  description: Minimum number of staff API pods
+  type: int
+  default: 1
+  label: Staff API Min Replicas
   group: Scaling
   show_if: consentManagerApi.autoscaling.enabled=true
 - variable: consentManagerApi.autoscaling.maxReplicas
-  description: Maximum number of API pods
+  description: Maximum number of staff API pods
   type: int
   default: 20
-  label: Max Replicas
+  label: Staff API Max Replicas
   group: Scaling
   show_if: consentManagerApi.autoscaling.enabled=true
 - variable: consentManagerApi.replicaCount
-  description: Fixed number of API pods (used when autoscaling is off)
+  description: Fixed number of staff API pods (used when autoscaling is off)
   type: int
   default: 1
-  label: Replica Count
+  label: Staff API Replicas
   group: Scaling
   show_if: consentManagerApi.autoscaling.enabled=false
 

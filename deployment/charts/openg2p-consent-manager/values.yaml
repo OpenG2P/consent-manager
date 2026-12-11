@@ -572,13 +572,26 @@ masterData:
   cacheTtl: 300
   timeout: 5
 
-# ── Partner api exposure ────────────────────────────────────────────────────
+# ── Partner api: pods and exposure ──────────────────────────────────────────
 # The partner api (/validate, consent status, receipts) has no login: registries
 # and the Composite call it in cluster (http://<release>-partner-api). Its
 # VirtualService uses the `internal` gateway, which is reachable from outside,
 # so it routes ONLY these paths on the partner host (under
 # /api/consent-manager-partner); every other path gets a 404 at the gateway.
 partnerApi:
+  # Pods of the partner api. It answers every consent check, so it carries the
+  # data-sharing load; the staff api (consentManagerApi.replicaCount) does not.
+  # Each pod is sized by consentManagerApi.resources and .workers (1 CPU, 2
+  # workers). Scale by pods, not by a bigger pod: 2 for production.
+  replicaCount: 1
+  # CPU autoscaling of the partner api (needs metrics-server): from minReplicas
+  # (empty = replicaCount) up to maxReplicas. Its own setting: the staff api's
+  # consentManagerApi.autoscaling does not apply here.
+  autoscaling:
+    enabled: false
+    minReplicas: null
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 80
   # Path prefixes (as served by the api) routed through the VirtualService.
   # The JWKS: departments on other clusters and partners checking a consent
   # record fetch the CM's public keys here.
@@ -652,10 +665,19 @@ consentManagerApi:
   # The staff api never signs — receipts/JWKS are the partner api's job — so the
   # signing key is NOT mounted here (only on the partner api).
   signingKeyMounted: false
+  # Pods of the staff api. The partner api's pods are set in partnerApi above.
   replicaCount: 1
 
-  # Horizontal scaling — the pods are stateless, so turn this on for high
-  # consent-verification load. Off by default (a single replica is enough).
+  # gunicorn workers per pod (CONSENT_MANAGER_NO_OF_WORKERS), for this api and
+  # the extra apis (partner, beneficiary). Keep in step with
+  # resources.limits.cpu: 2 per CPU. More workers than the limit can run only
+  # get throttled (Agri Stack load test, December 2026: 4 workers under 1 CPU
+  # capped the partner api). For more throughput add pods, not workers.
+  workers: 2
+
+  # Horizontal scaling of the staff api — the pods are stateless. Off by
+  # default (a single replica is enough). The partner api, which answers the
+  # consent checks, has its own in partnerApi.autoscaling.
   autoscaling:
     enabled: false
     minReplicas: 1
@@ -755,6 +777,7 @@ consentManagerApi:
     CONSENT_MANAGER_DB_PORT: '{{ .Values.global.consentDBPort }}'
     CONSENT_MANAGER_DB_USERNAME: '{{ tpl .Values.global.consentDBUser $ }}'
     CONSENT_MANAGER_APP_PORT: '{{ .Values.containerPort }}'
+    CONSENT_MANAGER_NO_OF_WORKERS: '{{ .Values.workers }}'
     CONSENT_MANAGER_OPENAPI_ROOT_PATH: '{{ .Values.openapiRootPath }}'
     # NB: CONSENT_MANAGER_AUTH_ENABLED and CONSENT_MANAGER_CM_SIGNING_P12_PATH are
     # set PER-DEPLOYMENT (see apiAudience / authEnabled / signingKeyMounted) — the
@@ -788,6 +811,8 @@ consentManagerApi:
         key: '{{ .Values.signingKey.passwordSecretKey }}'
         optional: true
 
+  # Per pod, for every api (staff, partner, beneficiary). The CPU limit and
+  # `workers` go together (2 workers per CPU); to raise one, raise the other.
   resources:
     requests:
       cpu: 100m

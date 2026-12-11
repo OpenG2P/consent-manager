@@ -1,6 +1,7 @@
 {{- range $api := .Values.extraApis }}
 {{- if $api.enabled }}
 {{- $values := merge (deepCopy $api) (deepCopy $.Values.consentManagerApi) -}}
+{{- include "consentManager.partnerApiScaling" (dict "values" $values "api" $api "root" $) -}}
 {{- $context := dict "Values" (merge (deepCopy $values) (dict "global" $.Values.global)) "Chart" $.Chart "Release" $.Release "Files" $.Files "Capabilities" $.Capabilities -}}
 {{- with $context -}}
 {{- if .Values.autoscaling.enabled }}
